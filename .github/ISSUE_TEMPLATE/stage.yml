@@ -1,0 +1,29 @@
+name: 舞美还原 · Stage feedback
+description: 反馈灯光、机械、屏幕、服装、手持道具或场馆细节
+title: "[舞美] "
+labels: ["stage"]
+body:
+  - type: input
+    id: scene
+    attributes:
+      label: 城市、曲目和时间
+      placeholder: 赣州 · 粉钻 · 曲内 02:35.76，也可填全场时间或通用场景
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: 观察角度
+      placeholder: 对角看台、内场近景、主唱视角或某个具体座位
+  - type: textarea
+    id: detail
+    attributes:
+      label: 想改进的细节
+      description: 请说明当前效果、现场观察或创意设想。跨场差异可以单独列出。
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 可供核对的信息（可选）
+      description: 欢迎提供实测尺寸、公开资料的出处和时间点。请勿上传演出录音、录像、歌词或私人网盘链接。

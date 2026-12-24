@@ -1,0 +1,12 @@
+name: 功能建议 · Feature request
+description: 改善观看体验、操作、性能或开发工具
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你的建议
+      description: 想在哪个场景做什么？怎样的操作最方便？
+    validations:
+      required: true

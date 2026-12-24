@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使用交流与想法
+    url: https://github.com/dh666i/wanshouzhiwang/discussions
+    about: 一起讨论观看体验和开发方向
+  - name: 私密安全报告
+    url: https://github.com/dh666i/wanshouzhiwang/security/advisories/new
+    about: 安全与隐私相关问题请在这里私下报告

@@ -1,0 +1,39 @@
+name: Stage checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Stage and source / Node 24
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check tracked files and local references
+        run: npm run test:repo
+      - name: Install locked dependencies without running install hooks
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test the stage without media or a GPU
+        run: npm test
+      - name: Check Python source syntax
+        run: python3 -m compileall -q tools
+      - name: Verify the repository illustration
+        run: |
+          node tools/banner.mjs
+          git diff --exit-code -- docs/banner.svg

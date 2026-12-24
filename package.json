@@ -1,0 +1,27 @@
+{
+  "name": "wanshouzhiwang",
+  "version": "1.1.0",
+  "private": true,
+  "description": "万兽之王 · 开源实时舞台模拟器 / A real-time concert stage simulator",
+  "type": "module",
+  "main": "game/main.cjs",
+  "author": "迟迟 (dh666i)",
+  "license": "GPL-3.0-only",
+  "repository": "github:dh666i/wanshouzhiwang",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node tools/tests.mjs",
+    "test:walk": "node tools/test-promenade.mjs && node tools/test-walk-light.mjs",
+    "test:lights": "node tools/test-light-score.mjs && node tools/test-lightstick.mjs",
+    "test:repo": "node tools/check-source.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  },
+  "dependencies": {
+    "yauzl": "3.4.0"
+  }
+}

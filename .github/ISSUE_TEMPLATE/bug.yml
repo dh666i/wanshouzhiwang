@@ -1,0 +1,38 @@
+name: 故障报告 · Bug report
+description: 画面、声音、加载、操作或硬件联动异常
+title: "[故障] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有问题。不要粘贴密钥、设备地址、用户路径、录音或视频。涉及隐私与安全请使用私密反馈。
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样复现
+      description: 从首页开始写出操作步骤，尽量带上曲目和时间。
+      placeholder: 打开节目单 → 进入第 18 段 → 切换到对角看台 → ...
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际表现和预期效果
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 程序版本或提交号、操作系统、显卡
+      placeholder: 例如 Windows 11，RTX 3060，1920 × 1080
+  - type: dropdown
+    id: media
+    attributes:
+      label: 运行模式
+      options:
+        - 静音舞美
+        - 已导入完整素材包
+        - 临时导入的本地文件
+        - 启动或导入过程中
+        - 不确定

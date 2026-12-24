@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.webp binary
+game/figure-data.js -diff linguist-generated=true
+game/grip-data.js -diff linguist-generated=true
+game/lib/* linguist-vendored=true
+game/*-data.js linguist-generated=true
+tools/atelier/hm08-arms.json linguist-vendored=true

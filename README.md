@@ -1,0 +1,103 @@
+![万兽之王 · 实时舞台模拟器。粉蓝灯束在中央舞台交汇的概念插画](docs/banner.svg)
+
+# 万兽之王 · 实时舞台模拟器
+
+[![自动检查](https://github.com/dh666i/wanshouzhiwang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dh666i/wanshouzhiwang/actions/workflows/ci.yml)
+[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-bc8150)](LICENSE)
+[![适合初次参与](https://img.shields.io/github/issues/dh666i/wanshouzhiwang/good%20first%20issue?label=good%20first%20issue)](https://github.com/dh666i/wanshouzhiwang/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+
+从看台选一个座位，沿内场跑一圈，或者站在主唱的位置看灯海。这个由歌迷制作的非官方桌面项目用 **Three.js 和 Electron** 实时渲染《万兽之王》舞台。赣州站 36 段编排共 3 小时 15 分 20 秒，《洛城》有独立的洛阳站时间轴。
+
+**[提舞美建议](https://github.com/dh666i/wanshouzhiwang/issues/new?template=stage.yml) · [报告问题](https://github.com/dh666i/wanshouzhiwang/issues/new?template=bug.yml) · [找任务](https://github.com/dh666i/wanshouzhiwang/issues) · [贡献指南](CONTRIBUTING.md) · [讨论区](https://github.com/dh666i/wanshouzhiwang/discussions)**
+
+## 先看哪一段
+
+| 在首页选择 | 看点 |
+| --- | --- |
+| 演出节目单 → 粉钻 | 到看台对角观察两圈光束交汇，再切到内场看彩带进入灯光 |
+| 演出节目单 → 背过手 | 观察悬台、链阵和翻屏，拖动进度回看破笼前后的机械变化 |
+| 洛阳 · 洛城 | 从红檐到月门，跟随伞舞、飞天和飞花切换镜头 |
+| 电影导播 | 跟随演出自动取景，也可以接管镜头或从场外航拍 |
+| 场馆漫步 | 沿四角台阶登上看台，举起虚拟宝宝剑，跟随所在区域一起亮灯 |
+
+**光敏提示**　舞台有频闪、强光和快速切镜。可以先在设置里开启「降低频闪」。现场视频仍可能有闪光，对闪光敏感请避免观看或开启实体灯联动。
+
+## 启动电脑版
+
+建议使用 Windows、支持 WebGL 2 的显卡、Git 和 [Node.js 24 LTS](https://nodejs.org/)。项目要求 Node.js 22.12 或更新版本。运行已有模型无需安装 Blender。
+
+```sh
+git clone https://github.com/dh666i/wanshouzhiwang.git
+cd wanshouzhiwang
+npm ci
+npm start
+```
+
+第一次安装和启动需要联网获取依赖与 Electron。之后在项目目录运行 `npm start` 可以离线体验。程序从本地读取舞台和素材。主程序尚未在所有操作系统和显卡上验证。
+
+<details>
+<summary>首次启动下载 Electron 超时怎么办？</summary>
+
+先确认能正常访问 GitHub。若需要在 PowerShell 临时指定下载镜像，可在同一个窗口运行以下命令。
+
+```powershell
+$env:ELECTRON_MIRROR = 'https://npmmirror.com/mirrors/electron/'
+npm start
+```
+
+该设置只影响当前终端。显卡负担过高时可以在「设置 → 渲染画质」里降低渲染分辨率。
+
+</details>
+
+## 素材包和静音模式
+
+**克隆后可以直接体验静音舞美。** 仓库不含演出录音、现场视频、歌词正文或下载链接。主屏和四座竖屏按曲目实时绘制，台沿显示曲名。使用自己有权使用的兼容素材，可以恢复对应的现场内容。
+
+1. 在首页点 **导入素材包**，或进入演出后按 **B** 打开设置。
+2. 选择完整演出 ZIP 原文件，再选存放位置。压缩包约 15.38 GB，解压另需 16 GB。建议用 NTFS 或 exFAT，选择项目目录之外的位置。
+3. 等待校验完成。舞台自动重新载入，首页显示 **完整素材已载入**，之后无需反复导入。
+4. 保留解压得到的 `万兽之王素材-xxxxxxxx` 文件夹。需要换盘时先关闭程序，移动整个目录，然后点 **关联已有文件夹**，选中包含 `manifest.json` 的那一级。
+
+素材包对应 36 段赣州演出录音、百场回顾加映、《洛城》和 171 个屏幕视频。程序按节目、时间和屏幕位置选取素材，现场拍摄可能有遮挡、跨场次镜头或清晰度差异。无对应素材的段落沿用舞美编排。可随时单独切换主屏和竖屏。
+
+也可以在设置中临时加入单个本地文件。见 [素材格式、命名和排查方法](docs/media.md)。
+
+## 常用操作
+
+| 按键 | 操作 |
+| --- | --- |
+| 空格 · G · H | 播放或暂停 · 节目单 · 操作说明 |
+| Z · Shift + C | 选择座位 · 电影导播 |
+| F5 · F10 | 场馆漫步 · 主唱视角 |
+| WASD · Shift · Ctrl | 行走 · 跑步 · 低身慢走 |
+| F1 · F2 | 漫步地图 · 鼠标跟随转头 |
+| Shift + L | 在观众席或漫步时挥灯 |
+| Shift + M · Shift + P | 主屏视频开关 · 四座竖屏视频开关 |
+| B · T | 声音与舞台设置 · 舞台控制台 |
+| F9 | 在支持的环境中打开实验性蓝牙宝宝剑联动 |
+
+虚拟宝宝剑无需硬件。实体联动只应连接自己的设备，先试灯再确认。不同批次设备的兼容性和模型的实物尺寸仍需验证。
+
+## 一起维护这个舞台
+
+欢迎中文和英文 Issue 与 PR。没有开发环境也可以贡献。比如在 [舞美反馈](https://github.com/dh666i/wanshouzhiwang/issues/new?template=stage.yml) 写下场次、曲目、时间和观察方向，说明哪一组灯提前亮了，或哪块屏应从何时开始移动。
+
+| 想改的内容 | 建议从这里开始 |
+| --- | --- |
+| 时间轴、曲目和灯光 | [show.js](game/show.js) · [desk.js](game/desk.js) · [light-score.js](game/light-score.js) |
+| 场馆、机械和屏幕切分 | [venue.js](game/venue.js) · [machinery.js](game/machinery.js) · [screen-tracks.js](game/screen-tracks.js) |
+| 漫步、镜头与手持道具 | [promenade.js](game/promenade.js) · [camera-motion.js](game/camera-motion.js) · [walk-light.js](game/walk-light.js) |
+| 人物与右手建模 | [Blender 重建说明](tools/atelier/README.md) · [宝宝剑几何](game/baobao-sword.js) |
+| 本地素材导入 | [主进程](game/media-pack.cjs) · [界面](game/pack-panel.js) · [同步时钟](game/sync.js) |
+
+修改后运行 `npm test`。把准备提交的文件加入 Git 暂存区后运行 `npm run test:repo`。两项检查都能在没有演出媒体和显卡的环境中完成。更多细节见 [贡献指南](CONTRIBUTING.md)。
+
+## 许可与声明
+
+本项目由迟迟和社区贡献者维护，与艺人、演出主办方及场馆无官方隶属关系。舞台结构和动作包含基于观众视角的估算与艺术创作。
+
+原创代码按 [GNU GPL v3.0 only](LICENSE) 发布。允许商用，分发修改版须遵守 GPLv3，包括保留许可和按规定向接收者提供完整对应源码。演出影音、歌词、名称标识及其他权利由各自权利人持有。请在使用或分享素材前确认授权。详见 [第三方说明](THIRD_PARTY_NOTICES.md) 和 [安全反馈](SECURITY.md)。
+
+### English
+
+A community-built, unofficial real-time concert stage simulator. Install Node.js 24, run `npm ci` and `npm start`. The default experience is silent with procedural visuals. Concert media is excluded. Press **G** for the programme, **F5** to walk, or **Shift + C** for automatic camera direction. Contributions in English and Chinese are welcome.

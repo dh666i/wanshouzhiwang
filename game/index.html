@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'">
+<title>万兽之王实时舞台建模 · 赣州站 · 作者 迟迟 · 社区开源版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<canvas id="world"></canvas><div id="shadow"></div>
+<div id="frameGuide" class="live" aria-hidden="true" hidden></div>
+<header>
+ <div class="start brand"><b data-icon="crown"></b><span>EVOLUTION<small>TOUR &nbsp; 2026</small></span></div>
+ <div class="live track"><button data-do="home" title="回到首页 · Esc" data-icon="back"></button><div><small id="counter"></small><b id="song"></b></div></div>
+ <div class="live top">
+   <button data-do="list" data-icon="list">节目单</button>
+   <button data-do="seat" data-icon="seat" id="seat" title="选择座位或切换机位 · Z"></button>
+   <button data-do="desk" data-icon="adjust" id="deskButton" title="舞台控制台 · T">控台</button>
+   <button class="screenSwitch" data-do="mainScreens" aria-label="四面主屏和下翻屏视频" aria-keyshortcuts="Shift+M" aria-pressed="true">主屏<i aria-hidden="true"></i></button>
+   <button class="screenSwitch" data-do="towerScreens" aria-label="四座外场竖屏视频" aria-keyshortcuts="Shift+P" aria-pressed="true">竖屏<i aria-hidden="true"></i></button>
+   <button data-do="hide" data-icon="eye" title="隐藏界面 · X">沉浸</button>
+ </div>
+ <div class="tools">
+   <button id="byline" data-do="creator" aria-haspopup="dialog">社区开源版</button>
+   <button data-do="help" title="操作说明 · H" data-icon="help"></button><button data-do="settings" title="设置" data-icon="gear"></button><i></i><button data-do="min" title="最小化" data-icon="min"></button><button data-do="full" title="全屏 · F11" data-icon="full"></button><button data-do="exit" title="退出" data-icon="close"></button>
+ </div>
+</header>
+<main class="start">
+ <div class="artist">薛之谦<i></i>巡回演唱会</div>
+ <h1><img src="media/title.webp" alt="万兽之王"></h1>
+ <div class="city"><strong>实时舞台建模</strong><i></i>赣州站　·　第 100 场</div>
+ <p class="showDate">2026.12.05 <i></i> 36 段舞台编排 <i></i> 3 小时 15 分</p>
+ <div class="actions">
+  <button class="primary" data-do="enter"><b id="enter">进入现场</b><span data-icon="right"></span></button>
+  <button class="outline" data-do="filmHome" data-icon="video" aria-keyshortcuts="Shift+C" title="跟随音乐自动切换镜头 · Shift + C">电影导播</button>
+  <button class="outline" data-do="seat" data-icon="seat" title="选座与机位预览 · Z">选择座位</button>
+  <button class="outline" id="packButton" data-do="pack" data-icon="folder" aria-haspopup="dialog"><span>导入素材包</span></button>
+ </div>
+ <nav class="entrances" aria-label="现场功能">
+  <button data-do="list" data-icon="list">演出节目单</button>
+  <button data-do="luo" data-icon="spark" title="洛阳站限定演出 · 保留赣州进度">洛阳 · 洛城</button>
+  <button data-do="explore" data-icon="compass" title="从已选座位开始自由移动，按 F 回座">自由探索</button>
+  <button data-do="walk" data-icon="steps" title="WASD 走动，Shift 跑步，移动鼠标转头 · F5" aria-keyshortcuts="F5">场馆漫步</button>
+  <button data-do="singer" data-icon="mic" title="跟随主唱走位和升降，移动鼠标转头 · F10" aria-keyshortcuts="F10">主唱视角</button>
+  <button data-do="desk" data-icon="adjust">舞台控制台</button>
+   <button data-do="stick" data-icon="sword" aria-haspopup="dialog" aria-keyshortcuts="F9" title="宝宝剑联动 · F9" hidden>宝宝剑</button>
+ </nav>
+ <div id="resume" hidden><span></span><button data-do="restart" data-icon="repeat">从头观看</button><button data-do="filmRestart" data-icon="video" title="从头观看电影导播，进度将从开场重新记录">电影开场</button></div>
+</main>
+<footer class="start"><span>非官方模拟　/　离线版 <span id="releaseTag">v1.1.0</span><span id="devTag" hidden>　开发预览</span></span><strong>GPL-3.0-only</strong><span class="picked"><span data-icon="pin"></span><span id="homeSeat"></span></span></footer>
+<aside class="live" id="walkMap" hidden aria-label="场馆漫步地图">
+ <svg viewBox="-132 -99 264 198" aria-hidden="true">
+  <ellipse rx="123" ry="91" fill="#18161a" stroke="#c9b28e" stroke-width="2"/>
+  <ellipse rx="118" ry="88" fill="none" stroke="#fabf7e" stroke-width="2" stroke-dasharray="4 3"/>
+  <ellipse rx="90" ry="60" fill="#282128" stroke="#aa8971" stroke-width="6"/>
+  <g id="mapBlocks" fill="#675450"></g>
+  <rect x="-46.5" y="-26.5" width="93" height="53" rx="8" fill="#e7c28a"/>
+  <g id="mapPointer"><path d="M0 0 -14 -33 Q0 -39 14 -33Z" fill="#fff9bd" opacity=".32"/><path d="M0 -10 7 7 0 4 -7 7Z" stroke="#361812" stroke-width="2" fill="#fdedbc"/></g>
+ </svg>
+ <div id="mapCorners"><button id="mapFloor" data-corner="floor" title="回到所选票区一侧的内场通道">回内场</button></div>
+ <div class="row"><b id="walkZone"></b><span id="walkMetres"></span></div>
+</aside>
+<section class="live" id="deck">
+ <div id="cameraControls">
+ <div id="personControls" role="group" aria-label="第一人称设置" hidden>
+  <span id="personHelp"></span>
+  <button data-do="showHand" aria-pressed="true" title="举起或收起虚拟宝宝剑，Shift + L 与附近观众挥灯">手持宝宝剑</button>
+  <button data-do="stepBob" aria-pressed="true" title="切换走路和跑步时的起伏">步伐起伏</button>
+  <button data-do="map" aria-pressed="true" title="显示地图，点击四角动物前往看台 · F1">地图 · F1</button>
+  <button data-do="lookPerson" aria-pressed="false" aria-keyshortcuts="F2" title="移动鼠标直接转头，Esc 或右键放开">鼠标跟随 · F2</button>
+  <button data-do="faceFront" title="转回正面 · Y"></button>
+ </div>
+ <div id="orbitControls" role="group" aria-label="自动绕场调节" hidden>
+  <label title="W 拉近，S 拉远，也可使用滚轮">远近<input type="range" aria-label="绕场距离" data-orbit="radius" min="34" max="129" step=".1"><span></span></label>
+  <label title="E 升高，Q 降低，也可上下拖动画面">高度<input type="range" aria-label="绕场高度" data-orbit="height" min="3.6" max="111" step=".1"><span></span></label>
+  <label title="在这里滚动滚轮或按 [ ] 逐档调速，最低 0.01 倍">转速<input type="range" aria-label="绕场转速" data-orbit="speed" min="0" max="1000" step="1"><span></span></label>
+  <button data-do="reverse" title="点击反向 · 按反斜杠键切换" data-icon="repeat"><span>逆时针</span></button>
+  <button data-do="orbitAuto" title="固定当前远近与高度，继续绕场" data-icon="repeat"><span>固定构图</span></button>
+ </div>
+ <div id="directorControls" hidden>
+  <span id="shotName"></span>
+  <button data-do="film" aria-pressed="false" title="跟随音乐和舞美切换穿越、摇臂与长焦镜头 · Shift + C" aria-keyshortcuts="Shift+C">电影导播</button>
+  <button data-do="arenaDirector" title="在场内导播和场内外联动之间切换，保持当前播放进度 · Shift + N" aria-pressed="false" aria-keyshortcuts="Shift+N" hidden>场内外联动</button>
+  <div id="outdoorPicks" role="group" aria-label="场外机位" hidden>
+   <button data-viewpoint="plaza" title="从广场一侧仰望灯海与礼花">广场仰望</button>
+   <button data-viewpoint="water" title="沿水岸看音乐喷泉、灯海、礼花和倒影">水岸倒影</button>
+   <button data-viewpoint="above" title="从高处看整个场馆与舞台顶棚">高空俯瞰</button>
+   <button data-viewpoint="skyline" title="从远处看灯海向两翼展开，连同整个场馆和天际线入画">夜空全景</button>
+  </div>
+  <div id="ratePicks" role="group" aria-label="常用绕场转速" hidden>
+   <button data-rate=".01">0.01×</button><button data-rate=".05">0.05×</button><button data-rate=".1">0.1×</button><button data-rate=".25">0.25×</button><button data-rate="1">1×</button>
+  </div>
+  <button data-do="beatZoom" title="切换重音推拉 · Y"><span>卡点变焦</span></button>
+ </div>
+ <div id="flightControls" role="group" aria-label="自由移动设置" hidden>
+  <button data-do="flightPath" title="切换水平漫游与沿视线飞行 · Shift + F"></button>
+  <button data-do="flightDrag" title="切换拖动方式，同时应用于座位和自由移动。选择拖动画面、转向 1 倍时，按住景物可把它拉到鼠标下。"></button>
+  <button data-do="mouseLook" aria-pressed="false" aria-keyshortcuts="F2" title="不用按住左键即可连续转头，Esc 或右键放开鼠标">鼠标跟随 · F2</button>
+  <button data-do="flightGuard" aria-pressed="true" aria-keyshortcuts="F3" title="避开看台、外墙、顶棚、底座和竖屏塔。关闭后可穿过这些结构 · F3">避障开 · F3</button>
+  <label title="座位和自由视角共用，长焦下转头更精细">转向<input id="turnGain" type="range" aria-label="鼠标转向灵敏度" min="0.4" max="2" step="0.1"><span></span></label>
+  <label title="按 [ 减速，按 ] 加速。靠近主角、乐手或舞者自动放慢，按住 Ctrl 微移或 Shift 快速通过">移速<input id="flightSpeed" type="range" aria-label="自由移动速度" min="0" max="5" step="1"><span></span></label>
+  <button data-do="restoreLens" aria-keyshortcuts="Shift+Y" title="恢复 52° 视野，保持位置和朝向 · Shift + Y">恢复视野<span>52°</span></button>
+  <button data-do="recenter" title="保留当前位置，转向舞台 · Y。也可以中键轻点画面中的任意目标转向它">对准舞台</button>
+ </div>
+ </div>
+ <div id="bar">
+  <div id="transport"><button data-do="prev" title="上一段" data-icon="prev"></button><button data-do="pause" id="pause"></button><button data-do="next" title="下一段" data-icon="next"></button><div><strong id="time">00:00:00</strong><small>/　03:15:20</small></div></div>
+  <button data-do="radio" id="radio"><b><i></i><i></i><i></i></b><span>静音</span></button>
+  <div id="manual" hidden></div>
+  <div id="viewTools">
+   <button data-do="studio" data-icon="scan" title="镜头、机位收藏与自定义运镜 · F4" aria-controls="studio" aria-expanded="false" aria-keyshortcuts="F4"><span>镜头</span></button>
+   <button data-do="returnSeat" data-icon="seat" title="回到座位并看向舞台 · Home" hidden><span>回到座位</span></button>
+   <button data-do="fly" data-icon="compass" title="从当前位置自由移动 · F"><span>自由移动</span></button>
+   <button data-do="director" title="舞美导播 · N　场内外联动 · Shift + N" data-icon="camera"><span>舞美导播</span></button>
+   <button data-do="outdoor" title="在场外航拍和场内绕场间切换 · Shift + R" data-icon="compass"><span>场外航拍</span></button>
+   <button data-do="tour" title="自动绕场 · R　滚轮调远近，上下拖动调高度" data-icon="repeat"><span>自动绕场</span></button>
+  </div>
+ </div>
+ <div id="line"><input id="scrub" type="range" min="0" max="11720" step=".1" value="0" aria-label="舞台时间"><div id="ticks"></div><span id="preview" hidden></span></div>
+</section>
+<aside id="studio" class="live" aria-label="镜头控制" hidden>
+ <div class="row studioTitle">
+  <b>镜头</b><small id="studioStatus"></small>
+  <button data-do="flightGuard" aria-pressed="true" title="机位升降、运镜和飞行避障 · F3" aria-keyshortcuts="F3">避障开 · F3</button>
+  <button data-do="studio" data-icon="close" aria-label="收起镜头面板" title="收起 · F4"></button>
+ </div>
+ <div id="studioTabs" role="group" aria-label="镜头工具">
+  <button data-tab="lens" aria-pressed="true">摄影</button>
+  <button data-tab="marks" aria-pressed="false">机位收藏</button>
+  <button data-tab="reel" aria-pressed="false">运镜轨迹</button>
+ </div>
+ <div id="studioBody">
+  <section data-page="lens">
+   <div class="studioRow modeRow">
+    <button data-mode="film" title="电影导播 · Shift + C">电影导播</button>
+    <button data-mode="drone" title="手动飞行 · Shift + V">无人机</button>
+    <button data-mode="audience" title="从所选票区看演出 · Shift + Z">观众视角</button>
+   </div>
+   <div class="studioRow modeRow">
+    <button data-mode="walk" title="WASD 走动，按住 Shift 跑 · F5">场馆漫步</button>
+    <button data-mode="singer" title="随主唱走位看向观众席 · F10">主唱视角</button>
+   </div>
+   <div id="modeTools"></div>
+   <label>焦距<input type="range" id="focal" min="0" max="1000" step="1"><output for="focal"></output></label>
+   <div class="studioRow primes" aria-label="常用焦距">
+    <button data-mm="18">18</button><button data-mm="35">35</button><button data-mm="50">50</button>
+    <button data-mm="85">85</button><button data-mm="135">135</button><button data-mm="200">200</button><button data-mm="400">400</button>
+   </div>
+   <label>机位高度<input type="range" id="eyeHeight" min="0" max="1000" step="1" title="保持朝向，沿竖直方向升降 · F3 切换避障"><output for="eyeHeight"></output></label>
+   <label>曝光<input type="range" id="exposure" min="-2" max="2" value="0" step=".1"><output for="exposure"></output></label>
+   <div class="studioRow">
+    <button id="defocus" aria-pressed="false" title="按场景深度计算虚化，开启后增加显卡负担">景深</button>
+    <button id="autoFocus" aria-pressed="true" title="使用画面中心物体的距离">中央对焦</button>
+    <button id="pickFocus" aria-pressed="false" title="在画面上点击人物、屏幕或舞台位置">点选对焦</button>
+   </div>
+   <div id="apertureControls" hidden>
+    <label>光圈<input type="range" id="iris" min="0" max="9" step="1"><output for="iris"></output></label>
+    <label>焦点<input type="range" id="focusRange" min="0" max="1000" step="1"><output for="focusRange"></output></label>
+   </div>
+   <div class="studioRow guides" aria-label="构图辅助">
+    <button data-guide="thirds" title="三分构图辅助线">九宫格</button>
+    <button data-guide="center" title="显示画面中心">中心点</button>
+    <button data-guide="scope" title="2.39 比 1 电影画幅遮罩">宽银幕</button>
+   </div>
+   <div class="studioRow"><button id="resetLens">恢复默认</button><button data-kit="save" class="accent">收藏当前机位</button></div>
+   <p>调焦距或高度可接管镜头。用长焦和大光圈看近景，按 X 隐藏界面。</p>
+  </section>
+  <section data-page="marks" hidden>
+   <div class="studioRow"><input id="markName" type="text" placeholder="机位名称（可选）" aria-label="机位名称" maxlength="24" autocomplete="off">
+   <button data-kit="save" class="accent" title="保存此刻的取景和摄影参数 · F6">收藏 · F6</button></div>
+   <p>点名称取景，点「入轨」加入当前轨迹。机位仅保存在本机。</p>
+   <div id="markList"></div>
+  </section>
+  <section data-page="reel" hidden>
+   <div class="studioRow"><select id="reels" aria-label="选择运镜轨迹"></select>
+    <button data-kit="new">新建</button><button data-kit="erase">删除</button></div>
+   <div class="studioRow"><input type="text" id="reelName" aria-label="轨迹名称" maxlength="24" autocomplete="off"><span id="reelDuration"></span></div>
+   <div class="studioRow">
+    <button data-kit="add" title="加入当前取景 · F7">加一帧 · F7</button>
+    <button data-kit="play" class="accent" title="从当前音乐位置开始运镜 · F8">播放 · F8</button>
+   </div>
+   <input id="reelSeek" type="range" min="0" max="1" step=".01" value="0" aria-label="查看轨迹中的取景">
+   <p id="reelHint">按顺序添加至少两帧。秒数是从上一帧到这一帧的时长。播放时跟随音乐，空格暂停。</p>
+   <div id="keyList"></div>
+  </section>
+ </div>
+ <div id="kitStatus" role="status" hidden></div>
+</aside>
+<section class="live" id="console" hidden>
+ <div class="row"><b>舞台控制台</b><button data-do="desk" data-icon="close" title="收起 · T"></button></div>
+ <div id="faders"></div>
+ <div class="beamTitle"><b>五束光</b><span>TB 5 IP</span><button data-do="lamp" title="五头灯特写 · O">灯头特写 <kbd>O</kbd></button></div>
+ <div class="beamModes" role="group" aria-label="五束光形态">
+  <button data-pattern="0">自动</button><button data-pattern="1">平行</button><button data-pattern="2">扇开</button><button data-pattern="3">交叉</button><button data-pattern="4">聚拢</button>
+ </div>
+ <p>点击数值解锁，按住右键移动追光。</p>
+ <button class="tab" data-do="auto" data-icon="repeat">全部跟随编排</button>
+</section>
+<dialog id="picker" aria-labelledby="seatTitle">
+ <div class="selector">
+  <div class="pickHeader">
+   <h2 id="seatTitle">选择座位</h2><span>赣州站　/　赣州市全民健身中心体育场　·　2026.12.05</span>
+   <button data-do="dismiss" title="取消 · Esc" aria-label="取消选座" data-icon="close"></button>
+  </div>
+  <div class="pickContent">
+   <div class="venuePane">
+    <div class="pickTabs" role="group" aria-label="视角类型">
+     <button data-space="audience" data-icon="seat">场馆选座</button>
+     <button data-space="find" data-icon="locate">按区号找</button>
+     <button data-space="camera" data-icon="camera">特别机位</button>
+    </div>
+    <div id="audience">
+     <div id="map"></div>
+     <div id="legend" role="group" aria-label="按票面价格切换区域"></div>
+    </div>
+    <div id="finder" hidden>
+     <input id="query" type="search" aria-label="查找区号" placeholder="输入票面区号，如内场 C2、看台 C02" autocomplete="off" maxlength="24" spellcheck="false">
+     <div id="matches" aria-label="匹配的票区"></div>
+     <p id="noMatch" hidden>没找到对应的开放区域。请核对区号和前导零。</p>
+    </div>
+    <div id="cameras" hidden></div>
+   </div>
+   <div class="seatPreview">
+    <div class="previewHeader"><span data-icon="eye">视角预览</span><span id="previewTrack"></span><time id="previewTime"></time></div>
+    <div id="seatView"></div>
+    <div class="selection" aria-live="polite">
+     <strong id="sectionCode"></strong><div><h3 id="viewName"></h3><span id="viewDetail"></span></div><b id="faceValue"></b>
+    </div>
+    <div class="seatActions">
+     <button data-do="dismiss" class="outline">取消</button>
+     <button data-do="confirmSeat" autofocus class="primary"><b></b><span data-icon="right"></span></button>
+    </div>
+   </div>
+  </div>
+  <div class="pickFoot"><span id="pickHint">赣州站公开票区图　·　视角为模拟效果</span><span>确认后自动记住位置</span></div>
+ </div>
+</dialog>
+<div id="toast" hidden></div>
+<div id="sheet" hidden><aside><div class="row"><h2></h2><button data-do="chapters" hidden>六字与歌词屏</button><button data-do="dismiss" data-icon="close" aria-label="关闭"></button></div>
+ <nav id="programmeLinks" hidden aria-label="节目单快速定位">
+   <button data-section="cinemaList">电影运镜</button>
+   <button data-section="overtureList">开场</button>
+   <button data-section="winterList">全场飘雪</button>
+   <button data-section="airList">空中舞美</button>
+   <button data-section="outsideList">场外航拍</button>
+   <button data-section="peopleList">人物</button>
+   <button data-section="luoList">洛城</button>
+   <button data-section="partList">完整节目</button>
+ </nav>
+ <div id="info"></div></aside></div>
+<dialog id="stickPanel" aria-labelledby="stickTitle" aria-describedby="stickHint">
+ <div class="stick-head">
+  <span data-icon="sword" aria-hidden="true"></span>
+  <div><h2 id="stickTitle">宝宝剑联动</h2><small>电脑版 · 蓝牙实验功能</small></div>
+  <button data-stick="close" data-icon="close" title="关闭 · Esc" aria-label="关闭宝宝剑面板"></button>
+ </div>
+ <div class="stick-status">
+  <i id="stickLamp" title="最后发送的灯色"></i><b id="stickState" role="status"></b>
+  <span id="stickSeat"></span>
+ </div>
+ <p id="stickHint"></p>
+ <div id="stickList" aria-label="选择自己的宝宝剑"></div>
+ <div class="stick-controls">
+  <label for="stickLevel">联动亮度</label><input type="range" id="stickLevel" min="5" max="100" step="5" value="50">
+  <output for="stickLevel" id="stickPercent">50%</output>
+  <label><input type="checkbox" id="stickSoft" checked> 柔和模式</label>
+ </div>
+ <p class="stick-note">灯色会随节奏变化，关闭柔和模式后变化更快。对闪光敏感请勿开启联动。</p>
+ <div class="stick-actions">
+  <button class="tab" data-stick="cancel">取消搜索</button>
+  <button class="tab" data-stick="disconnect">断开连接</button>
+  <button class="tab" data-stick="off">立即熄灯</button>
+  <button data-stick="test">粉色试灯</button>
+  <button class="primary" data-stick="search" autofocus>搜索宝宝剑</button>
+  <button class="primary" data-stick="start">已亮粉色，开始联动</button>
+  <button class="primary" data-stick="resume">恢复联动</button>
+ </div>
+</dialog>
+<dialog id="pack" aria-labelledby="packTitle">
+ <small>万兽之王　/　本地素材</small>
+ <h2 id="packTitle">导入完整演出素材</h2>
+ <p>选择 ZIP 和存放位置，程序会自动解压。除 ZIP 外请另留 16 GB。已有解压文件夹可直接关联。</p>
+ <p>导入后自动匹配录音、主屏、四座竖屏和歌词。请只使用有权使用的素材。</p>
+ <progress max="1" value="0" hidden></progress>
+ <p role="status" aria-live="polite" id="packStatus"></p>
+ <div class="row">
+  <button class="primary" id="packGo" autofocus>选择 ZIP</button>
+  <button class="outline" id="packLink">关联已有文件夹</button>
+  <button class="outline" id="packBack">关闭</button>
+ </div>
+</dialog>
+<dialog id="creator" aria-labelledby="creatorTitle">
+ <article>
+   <div class="credit">
+     <h2 id="creatorTitle">万兽之王<span></span></h2>
+     <button aria-label="关闭" data-icon="close" autofocus></button>
+   </div>
+   <p>非官方实时舞台模拟器　·　迟迟和社区贡献者</p>
+   <p>GitHub　/　dh666i/wanshouzhiwang</p>
+   <p>GPL-3.0-only　·　不含演出录音、录像或歌词</p>
+ </article>
+</dialog>
+<div id="boot"><img src="media/title.webp" alt=""><span>正在布置演唱会现场</span><small>作者 迟迟　·　社区开源版</small></div>
+<input type="file" id="screen-files" accept=".mp4,.webm,.m4v" multiple hidden>
+<input type="file" id="audio" accept=".mp3,.wav,.flac,.m4a,.ogg,.aac" hidden>
+<script type="module" src="app.js"></script>
+</body></html>

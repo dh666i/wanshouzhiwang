@@ -1,0 +1,16 @@
+# 第三方组件与素材说明
+
+[GPL-3.0-only](LICENSE) 适用于本项目原创代码。第三方组件保留各自许可与声明。
+
+| 项目 | 用途与许可 |
+| --- | --- |
+| [Three.js r180](https://github.com/mrdoob/three.js/tree/r180) | 实时渲染。仓库内的模块保留了 [MIT 许可](game/lib/LICENSE) 和作者声明 |
+| [Electron](https://github.com/electron/electron) | 桌面运行时，MIT。运行时包含的 Chromium 等组件另有各自的许可和声明 |
+| [yauzl](https://github.com/thejoshwolfe/yauzl) | 读取本地 ZIP64 素材包，MIT。依赖的版本和许可见 [锁文件](package-lock.json) |
+| [MakeHuman Community / MPFB2](https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data) | 通用手臂网格与骨骼数据，[CC0 1.0](https://github.com/makehumancommunity/mpfb2/blob/30c159e4632ce72a6c0c6ec9650987cf432608cc/LICENSE.md) |
+
+[hm08-arms.json](tools/atelier/hm08-arms.json) 提取了 MPFB2 数据目录中 `3dobjs/base.obj`、`rigs/standard/rig.default.json` 和 `rigs/standard/weights.default.json` 的单侧手臂、关节和权重。项目使用 Blender Python 脚本调整握姿和材质。[重建方法](tools/atelier/README.md)
+
+宝宝剑灯色控制参考公开的 [RGB 协议说明](https://github.com/SanXiaoXing/monster-king-lightstick/blob/main/docs/protocol/PROTOCOL.md)，由项目独立实现。硬件与商标归相应权利人所有。
+
+仓库中的插画、模型、灯光参数和程序化纹理由代码生成或手工编排。字体文件不随项目分发。演出录音、拍摄画面、歌曲歌词、艺人及演出标识等权利归各自权利人所有，项目许可不授予这些内容的使用或再分发权。
