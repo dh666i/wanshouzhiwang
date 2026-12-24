@@ -6,7 +6,7 @@ export function setupPack(pack){
   const button=document.querySelector('#packButton')
   const ready=!!pack?.audio
   button.classList.toggle('ready',ready)
-  button.querySelector('span').textContent=ready?'完整素材已载入':pack?.missing?'重新导入素材':'导入素材包'
+  button.querySelector('#packHint').textContent=ready?'完整素材已载入':pack?.missing?'请重新关联目录':'ZIP 或文件夹'
   const message=ready?'已载入 38 段录音和 171 个视频。重新解压会保留旧目录。':
     pack?.missing?'找不到上次的素材，请重新关联文件夹或导入 ZIP。':'未导入时可直接体验静音舞美。'
   let busy=false,done=false,linking=false

@@ -29,14 +29,16 @@
 </header>
 <main class="start">
  <div class="artist">薛之谦<i></i>巡回演唱会</div>
- <h1><img src="media/title.webp" alt="万兽之王"></h1>
+ <h1><img src="media/title.webp" width="1600" height="1000" alt="万兽之王"></h1>
  <div class="city"><strong>实时舞台建模</strong><i></i>赣州站　·　第 100 场</div>
  <p class="showDate">2026.12.05 <i></i> 36 段舞台编排 <i></i> 3 小时 15 分</p>
  <div class="actions">
   <button class="primary" data-do="enter"><b id="enter">进入现场</b><span data-icon="right"></span></button>
+  <button class="outline" id="packButton" data-do="pack" data-icon="folder" aria-haspopup="dialog" aria-controls="pack" aria-labelledby="packLabel" aria-describedby="packHint">
+   <span><b id="packLabel">导入资源包</b><small id="packHint">ZIP 或文件夹</small></span>
+  </button>
   <button class="outline" data-do="filmHome" data-icon="video" aria-keyshortcuts="Shift+C" title="跟随音乐自动切换镜头 · Shift + C">电影导播</button>
   <button class="outline" data-do="seat" data-icon="seat" title="选座与机位预览 · Z">选择座位</button>
-  <button class="outline" id="packButton" data-do="pack" data-icon="folder" aria-haspopup="dialog"><span>导入素材包</span></button>
  </div>
  <nav class="entrances" aria-label="现场功能">
   <button data-do="list" data-icon="list">演出节目单</button>
@@ -279,10 +281,10 @@
  </div>
 </dialog>
 <dialog id="pack" aria-labelledby="packTitle">
- <small>万兽之王　/　本地素材</small>
- <h2 id="packTitle">导入完整演出素材</h2>
- <p>选择 ZIP 和存放位置，程序会自动解压。除 ZIP 外请另留 16 GB。已有解压文件夹可直接关联。</p>
- <p>导入后自动匹配录音、主屏、四座竖屏和歌词。请只使用有权使用的素材。</p>
+ <small>万兽之王　/　完整演出</small>
+ <h2 id="packTitle">导入资源包</h2>
+ <p>选择 ZIP 和存放位置，请为自动解压预留 16 GB。已解压的资源包可直接关联文件夹。</p>
+ <p>自动匹配录音、主屏、四座竖屏和歌词。请使用已获授权的素材。</p>
  <progress max="1" value="0" hidden></progress>
  <p role="status" aria-live="polite" id="packStatus"></p>
  <div class="row">
@@ -321,7 +323,7 @@
    <figure><img src="media/wechat.png" alt="迟迟的微信好友二维码" draggable="false"><figcaption data-icon="scan">微信扫一扫，添加迟迟</figcaption></figure>
   </section>
 </dialog>
-<div id="boot"><img src="media/title.webp" alt=""><span>正在布置演唱会现场</span><small>作者 迟迟　·　社区开源版</small></div>
+<div id="boot" role="status"><img src="media/title.webp" width="1600" height="1000" alt=""><span>正在布置演唱会现场</span><small>作者 迟迟　·　社区开源版</small></div>
 <input type="file" id="screen-files" accept=".mp4,.webm,.m4v" multiple hidden>
 <input type="file" id="audio" accept=".mp3,.wav,.flac,.m4a,.ogg,.aac" hidden>
 <script type="module" src="app.js"></script>

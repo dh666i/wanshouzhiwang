@@ -58,7 +58,6 @@ const packPanel=setupPack(pack)
 if(complete){
   setRecordings(pack.audio)
   Object.assign(linesByPart,pack.captions)
-  for(const img of document.querySelectorAll('[src="media/title.webp"]'))img.src=pack.art['title.png']
   $('.showDate').textContent='2026.12.05　·　36 段现场录音　·　3 小时 15 分'
 }
 let stage
@@ -1058,7 +1057,7 @@ function openSheet(kind){
     <h3>声音</h3><p>无素材时默认静音，按 B 打开设置，可导入你有权使用的本地音频。节目单、灯光和镜头共享同一条时间轴。</p>`
   if(kind==='settings')info.innerHTML=`
     <h3>完整演出素材</h3>
-    <div class="row"><button class="tab" data-do="pack">${complete?'已载入 · 管理素材':'导入素材包'}</button></div>
+    <div class="row"><button class="tab" data-do="pack" aria-haspopup="dialog" aria-controls="pack">${complete?'管理资源包':'导入资源包'}</button></div>
     <p>${complete?'38 段录音、171 个视频和台沿歌词已就绪。':'选择 ZIP 后自动按节目单匹配音乐和各面屏幕。'}</p>
     <h3>舞美模式</h3>
     <div class="row" role="group" aria-label="舞美模式">${lightModes.map((name,i)=>`<button class="tab ${lightMode===i?'chosen':''}" data-light-mode="${i}" aria-pressed="${lightMode===i}">${name}</button>`).join('')}</div>
@@ -1276,7 +1275,7 @@ document.addEventListener('click',e=>{
   if(e.target===sheet){command('dismiss');return}
   const el=e.target.closest('button')
   if(!el)return
-  if(e.detail!==0||!['creator','suggest','support'].includes(el.dataset.do))el.blur()
+  if(e.detail!==0||!['creator','suggest','support','pack'].includes(el.dataset.do))el.blur()
   const d=el.dataset
   if(d.corner!=null&&walking()){
     const corner=d.corner==='floor'?undefined:Number(d.corner)

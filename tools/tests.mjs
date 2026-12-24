@@ -1072,6 +1072,17 @@ const index=readFileSync(new URL('../game/index.html',import.meta.url),'utf8')
 assert.doesNotMatch(index,/<(video|iframe|webview|embed)\b/i)
 assert.doesNotMatch(index,/https?:\/\//)
 const media=new URL('../game/media/',import.meta.url)
+// Match the 8:5 web title even before a media pack has been imported.
+const titleArt=readFileSync(new URL('title.webp',media))
+assert.equal(titleArt.toString('ascii',12,16),'VP8L')
+const dimensions=titleArt.readUInt32LE(21)
+assert.deepEqual([(dimensions&0x3fff)+1,((dimensions>>>14)&0x3fff)+1],[1600,1000])
+assert.match(index,/<h1><img src="media\/title\.webp"[^>]*alt="万兽之王"/)
+assert.match(index,/<div id="boot"[^>]*><img src="media\/title\.webp"/)
+const homeActions=index.split('<div class="actions">')[1].split('</div>')[0]
+assert.deepEqual([...homeActions.matchAll(/data-do="([^"]+)"/g)].slice(0,2).map(m=>m[1]),['enter','pack'])
+assert.match(homeActions,/id="packButton"[^>]*aria-controls="pack"[^>]*>\s*<span><b id="packLabel">导入资源包<\/b><small id="packHint">/)
+assert.match(index,/<dialog id="pack"[^>]*>[\s\S]*?id="packGo"[\s\S]*?id="packLink"/)
 assert.deepEqual(readdirSync(media).filter(name=>!name.endsWith('.webp')).sort(),
   ['appreciation.png','douyin.png','wechat.png'])
 for(const [view,label,code] of [['support','请作者喝杯咖啡','appreciation'],['suggest','提建议','wechat']]){
