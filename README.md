@@ -10,6 +10,63 @@
 
 **[提舞美建议](https://github.com/dh666i/wanshouzhiwang/issues/new?template=stage.yml) · [报告问题](https://github.com/dh666i/wanshouzhiwang/issues/new?template=bug.yml) · [找任务](https://github.com/dh666i/wanshouzhiwang/issues) · [贡献指南](CONTRIBUTING.md) · [讨论区](https://github.com/dh666i/wanshouzhiwang/discussions)**
 
+## 实机高光
+
+点击图片可放大。在程序里按 **G** 打开节目单，跳到图下标注的曲内时间。开场灯光秀在《狐狸》尾奏。
+
+**光敏提示**　动图含闪光。系统开启「减少动态效果」时，支持该设置的浏览器会显示静态图。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/highlights/yiwai.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/highlights/yiwai-still.webp">
+          <img src="docs/highlights/yiwai.webp" width="100%" alt="意外 · 彩带从四周升起，双层主屏依次亮起">
+        </picture>
+      </a>
+      <br>
+      <strong>意外</strong><br>
+      03:14 彩带冲顶
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/highlights/diamond.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/highlights/diamond-still.webp">
+          <img src="docs/highlights/diamond.webp" width="100%" alt="粉钻 · 粉色光点从两侧涌向顶棚，灯海铺满内场">
+        </picture>
+      </a>
+      <br>
+      <strong>粉钻</strong><br>
+      02:36 满地粉钻
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/highlights/overture.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/highlights/overture-still.webp">
+          <img src="docs/highlights/overture.webp" width="100%" alt="开场灯光秀 · 四座塔的光束在顶棚上方交汇成金色皇冠">
+        </picture>
+      </a>
+      <br>
+      <strong>开场灯光秀</strong><br>
+      05:22 四塔合冠
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/highlights/snow.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/highlights/snow-still.webp">
+          <img src="docs/highlights/snow.webp" width="100%" alt="认真的雪 · 蓝白光束穿过雪幕，冰面波纹向观众席扩散">
+        </picture>
+      </a>
+      <br>
+      <strong>认真的雪</strong><br>
+      04:45 全场飘雪
+    </td>
+  </tr>
+</table>
+
 ## 先看哪一段
 
 | 在首页选择 | 看点 |
@@ -20,7 +77,7 @@
 | 电影导播 | 跟随演出自动取景，也可以接管镜头或从场外航拍 |
 | 场馆漫步 | 沿四角台阶登上看台，举起虚拟宝宝剑，跟随所在区域一起亮灯 |
 
-**光敏提示**　舞台有频闪、强光和快速切镜。可以先在设置里开启「降低频闪」。现场视频仍可能有闪光，对闪光敏感请避免观看或开启实体灯联动。
+观看前可以在程序设置中开启「降低频闪」。现场视频仍可能含有闪光，对闪光敏感请避免观看或开启实体灯联动。
 
 ## 启动电脑版
 

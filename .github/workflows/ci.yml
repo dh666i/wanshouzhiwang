@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Check tracked files, cover image and local references
+      - name: Check tracked files, stage images and local references
         run: npm run test:repo
       - name: Install locked dependencies without running install hooks
         run: npm ci --ignore-scripts --no-audit --no-fund
