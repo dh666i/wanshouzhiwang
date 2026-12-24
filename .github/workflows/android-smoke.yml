@@ -1,0 +1,57 @@
+name: Android emulator
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Start an Android 15 device
+        run: |
+          set -eu
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          img="system-images;android-35;google_apis;x86_64"
+          "$sdk/sdkmanager" "platforms;android-36" "build-tools;36.1.0" "emulator" "$img"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          echo no | "$sdk/avdmanager" create avd -n Stage -k "$img" -d pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd Stage -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -memory 4096 -cores 2 >"$RUNNER_TEMP/emulator.log" 2>&1 &
+      - name: Build app and separate test APK with a one-run key
+        run: |
+          set -eu
+          npm ci --ignore-scripts --no-audit --no-fund
+          export STAGE_KEYSTORE="$RUNNER_TEMP/test.p12"
+          export STAGE_STORE_PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$STAGE_KEYSTORE" -storetype PKCS12 -alias stage -keyalg RSA -keysize 3072 -validity 2 -storepass:env STAGE_STORE_PASS -keypass:env STAGE_STORE_PASS -dname CN=Emulator
+          npm run build:android
+          export PATH="$ANDROID_HOME/build-tools/36.1.0:$PATH"
+          platform="$ANDROID_HOME/platforms/android-36/android.jar"
+          cd tools/mobile/tests
+          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$ANDROID_HOME/build-tools/36.1.0/core-lambda-stubs.jar" StageSmoke.java
+          d8 --min-api 28 --lib "$platform" --output . StageSmoke.class
+          aapt2 link -I "$platform" --manifest AndroidManifest.xml -o test.apk
+          aapt add test.apk classes.dex
+          zipalign 4 test.apk smoke.apk
+          apksigner sign --ks "$STAGE_KEYSTORE" --ks-pass env:STAGE_STORE_PASS smoke.apk
+      - name: Install both APKs and exercise the stage
+        run: |
+          set -euo pipefail
+          timeout 180 adb wait-for-device
+          timeout 180 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          adb install release/v*/*.apk
+          adb install tools/mobile/tests/smoke.apk
+          adb shell am instrument -w cn.henng.wanshouzhiwang.tests/.StageSmoke | tee "$RUNNER_TEMP/result"
+          grep -q 'stage=PASS' "$RUNNER_TEMP/result"
+      - name: Report emulator errors
+        if: failure()
+        run: |
+          tail -25 "$RUNNER_TEMP/emulator.log" || true
+          timeout 10 adb logcat -d -s AndroidRuntime:E chromium:W ActivityManager:W | tail -50 || true
