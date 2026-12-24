@@ -423,7 +423,7 @@ export function screenTracks(limit,fail){
       if(c.surface==='venue'&&(bank!==library||!recorded[file.name]||recorded[file.name][0]!==file.size))continue
       const key=c.part+'-'+c.surface
       if(bank===library){
-        if(!file.url?.startsWith('file:///'))continue
+        if(!file.url?.startsWith('file:///')&&!(globalThis.concert?.mobile&&file.url?.startsWith('blob:')))continue
         if(c.surface==='live')continue
         c.diskURL=file.url
         const known=recorded[file.name]

@@ -1,0 +1,110 @@
+:root{--left:max(14px,env(safe-area-inset-left));--right:max(14px,env(safe-area-inset-right));--top:max(5px,env(safe-area-inset-top));--bottom:max(7px,env(safe-area-inset-bottom));--margin:var(--left);-webkit-text-size-adjust:100%}
+body,html{overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#world,input[type=range],#joystick{touch-action:none}
+button{min-height:34px}
+header,footer,#deck{left:var(--left);right:var(--right)}
+header{top:var(--top);-webkit-app-region:no-drag}
+footer,#deck{bottom:var(--bottom)}
+[data-do=min],[data-do=full],[data-do=exit],[data-do=mouseLook],[data-do=lookPerson],.tools>i,#personHelp,#byline{display:none!important}
+.home #byline{display:inline-flex!important}
+.home main{left:max(5vw,var(--left));top:calc(var(--top) + 43px);bottom:calc(var(--bottom) + 23px);transform:none;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;width:calc(100% - max(5vw,var(--left)) - var(--right));overflow:auto;scrollbar-width:none}
+.home main>*{flex-shrink:0}
+.home main h1{margin:0 0 1vh}
+.home h1 img{width:min(29vw,39vh)}
+.home .artist{font-size:clamp(12px,3.6vh,23px);margin:0 0 1vh}
+.home .showDate{margin:.85vh 0 0;font-size:clamp(10px,2.25vh,14px)}
+.home .actions,.home .entrances{margin:1.6vh 0 0;display:flex;max-width:100%;gap:clamp(4px,1vw,16px);flex-wrap:wrap}
+.home .actions button,.home .actions #packButton{font-size:clamp(12px,1.54vw,18px);letter-spacing:.04em;padding:0 1em;min-width:0;height:clamp(40px,10vh,59px);border-radius:7px}
+.home .actions .primary{min-width:9em}
+.home .entrances button{font-size:clamp(11px,1.36vw,17px);padding:4px;gap:.42em;min-height:34px}
+#resume{position:static;max-width:100%;margin-top:0}
+#resume button{min-height:26px}
+#pack{max-height:90vh;overflow:auto}
+#pack p{font-size:13px;line-height:1.55}
+#pack button{min-height:38px}
+#sheet>aside{width:min(520px,88vw);padding:calc(12px + var(--top)) var(--right) var(--bottom) 18px}
+#info,.selector,#console,#creator{overscroll-behavior:contain}
+#info .row{flex-wrap:wrap}
+#info .tab,#info .part{font-size:12px}
+#info .part{min-height:42px}
+#info #cinemaSearch{font-size:16px}
+#studio,#console{max-height:calc(100vh - 134px - var(--bottom));overflow:auto}
+#console{right:var(--right)}
+#studio{left:var(--left);top:calc(50px + var(--top))}
+#walkMap{right:var(--right);top:calc(46px + var(--top));width:clamp(120px,34vh,210px)}
+#walkMap svg{height:min(21vh,130px)}
+#joystick{display:none}
+body.travelling:not(.clear):not(.home) #joystick{position:fixed;display:grid;place-items:center;left:calc(11px + var(--left));bottom:calc(78px + var(--bottom));border:1px solid #ffdc9d88;border-radius:50%;width:clamp(76px,22vh,110px);aspect-ratio:1;background:#140e0c77}
+#joystick i{width:36%;aspect-ratio:1;border-radius:50%;background:#f7d2a3c9;box-shadow:0 0 16px #ffdead47}
+body.idle #joystick{opacity:.25}
+#scrub{height:22px}
+#line{margin-top:1px}
+#bar,#viewTools,.top,.tools,#manual{gap:3px}
+.top{position:static;transform:none}
+#bar,#viewTools,#flightControls,#directorControls,#orbitControls,#personControls,.top,#manual{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;justify-content:flex-start;touch-action:pan-x}
+#bar>*,#viewTools>*,#manual>*,#cameraControls button,#cameraControls label,.top>*{flex-shrink:0}
+#viewTools,#manual{flex-shrink:1}
+#flightControls,#personControls{max-width:calc(100% - 136px)}
+#deck #viewTools button{font-size:12px;gap:3px;padding:5px 8px}
+#orbitControls input{width:10vw}
+#radio{margin-left:4px}
+#transport button,#pause,.live button,.top button{min-width:32px;min-height:34px}
+#transport #pause{width:32px;height:32px}
+#transport small,.tools [data-do=help]{display:none}
+body.home .tools [data-do=help]{display:inline-flex}
+body:not(.home) .tools #suggestButton{display:none}
+#seat{font-size:0;gap:2px;max-width:none}
+#seat svg{width:16px;height:16px}
+#seat:after{content:'选座';font-size:12px}
+#seat svg:last-child{display:none}
+#toast{max-width:78vw;white-space:normal;pointer-events:none}
+#picker .selector{padding:0 var(--right) 0 var(--left)}
+@media(max-height:500px),(max-width:920px){
+ :root{font-size:12px}
+ .home .entrances{gap:6px;margin-top:4px}
+ .home .entrances button{font-size:11px}
+ .home main:has(#resume:not([hidden])) h1 img{width:min(26vw,30vh)}
+ .home .actions #packHint{font-size:10px}
+ .home .brand{font-size:10px}
+ .home .brand svg{height:2rem;width:2rem}
+ body:not(.home) .tools #supportButton{font-size:0;gap:0;width:34px;height:34px;padding:0;border-radius:50%}
+ body:not(.home) #supportButton svg{width:18px;height:18px}
+ .track{flex:1;gap:4px}
+ .track b{font-size:12px;max-width:16vw}
+ .track small{font-size:9px}
+ .top button,.top .screenSwitch{padding:4px 7px;font-size:11px}
+ #manual kbd,#transport small,#viewTools svg{display:none}
+ #viewTools{padding-left:6px}
+ #deck #viewTools button{font-size:11px}
+ #directorControls,#flightControls,#personControls,#orbitControls{padding:1px 6px;gap:6px}
+ #directorControls #shotName{display:none}
+ #cameraControls [data-do=map]{font-size:0}
+ #cameraControls [data-do=map]:after{content:'地图';font-size:11px}
+ #cameraControls #flightControls label{display:none}
+ #info .moments button{white-space:normal}
+ #pack{padding:14px 22px}
+ #pack p{margin:7px 0}
+ .selector .seatHeader{min-height:34px}
+ #walkMap .row{display:none}
+}
+@media(max-width:730px),(max-height:360px){
+ .home .actions{gap:4px}
+ .home .actions button,.home .actions #packButton{font-size:11px;padding:0 9px}
+ .home .actions .primary{min-width:8em}
+ .home .entrances button svg,.live.top button:not(#seat) svg,.home #byline,#transport div,.home .showDate,.home .artist{display:none!important}
+ .home .entrances{gap:2px}
+ .home .entrances button{padding:3px}
+ .track small{display:none}
+ .top .screenSwitch i{display:none}
+ #viewTools,#radio{margin-left:0}
+ #radio{min-width:0}
+ #radio span{display:none}
+ #radio b{padding:0 6px}
+ .home .actions #packButton svg{display:none}
+ #picker .selector{overflow:auto}
+}
+#rotate{display:none}
+@media(orientation:portrait){
+ #rotate{display:grid;place-items:center;position:fixed;inset:0;color:#ffe2b6;background:#100d10f5;z-index:20;font-size:17px}
+}

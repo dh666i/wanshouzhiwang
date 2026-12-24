@@ -4,6 +4,7 @@ export function setupPack(pack){
   const link=modal.querySelector('#packLink')
   const status=modal.querySelector('#packStatus'),bar=modal.querySelector('progress')
   const button=document.querySelector('#packButton')
+  if(window.concert.mobile)return window.concert.panel({modal,button,go,link,back,status,bar})
   const ready=!!pack?.audio
   button.classList.toggle('ready',ready)
   button.querySelector('#packHint').textContent=ready?'完整素材已载入':pack?.missing?'请重新关联目录':'ZIP 或文件夹'

@@ -52,9 +52,9 @@ const save=(k,v)=>{if(!test)localStorage[k]=v}
 let scrubbing=false
 const sound=new Sound(notice),desk=new Desk()
 await loading(18,'正在检查本地资源包')
-const pack=await window.concert.pack.info()
-const complete=!!pack?.audio,live=new LiveClock(notice)
-const apronText=complete?'歌词':'曲名'
+const mobile=!!window.concert.mobile,live=new LiveClock(notice)
+let pack=await window.concert.pack.info()
+let complete=!!pack?.audio,apronText=complete?'歌词':'曲名'
 $('[data-do=chapters]').textContent='六字与'+apronText+'屏'
 const packPanel=setupPack(pack)
 if(complete){
@@ -67,7 +67,8 @@ const stage=await venue(world,name=>{
   const text='视频无法播放，已恢复原画面 · '+name
   if($('#screen-status'))$('#screen-status').textContent=text
   else notice(text,4000)
-},pack?.art,loading)
+},pack?.art??(mobile?window.stageTextures:undefined),loading)
+if(mobile)delete window.stageTextures
 let eaves=!!saved('eaves',0)
 const screenButtons={mainScreens:$('[data-do=mainScreens]'),towerScreens:$('[data-do=towerScreens]')}
 function setScreens(name,on){
@@ -130,7 +131,7 @@ function monitorScreens(){
 stage.eaves(eaves)
 stage.screens.yexinClose=saved('yexinClose',0)
 stage.screens.athenaClose=saved('athenaClose',+stage.screens.athenaClose)
-let quality=saved('quality',mac&&devicePixelRatio>1 ? .83 : 1.34),volume=clamp(saved('volume',.46))
+let quality=saved('quality',mobile?.64:mac&&devicePixelRatio>1 ? .83 : 1.34),volume=clamp(saved('volume',.46))
 const lightModes=['现场还原','震撼增强','幻想舞台']
 const lightNotes=['沿用现场取样的配色、灯位变化和原有演出编排。','加强光雾、节奏、四兽和看台联动，保留原有转场。','增加旋转星河、交织穹顶、钻石折射与粒子悬停，显卡负担稍高。']
 let lightMode=saved('lightMode',1),reduceFlash=saved('reduceFlash',0)===1
@@ -273,6 +274,7 @@ function lookHint(){
   notice('移动鼠标转头　·　'+(controls?controls+'　·　':'')+'Esc 或右键放开鼠标',3500)
 }
 async function requestLook(){
+  if(mobile)return
   if(!canLook()||requestingLook)return
   if(mouseLook()){lookHint();return}
   lookErrorUntil=0
@@ -380,7 +382,7 @@ $('#stickPanel').addEventListener('close',wake)
 $('#picker').addEventListener('cancel',e=>{e.preventDefault();dismiss()})
 const heldKeys=['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight','ControlLeft','ControlRight']
 const pct=n=>(n*100).toFixed(3)+'%'
-const active=()=>!packPanel.modal.open&&!home&&!ended&&running&&!panel&&!creator.open
+const active=()=>!(mobile&&document.hidden)&&!packPanel.modal.open&&!home&&!ended&&running&&!panel&&!creator.open
 const setText=(el,str)=>{if(el.textContent!==str)el.textContent=str}
 setMotion(speed,direction)
 updateFlight(false)
@@ -405,6 +407,7 @@ function labelHome(){
   $('#homeSeat').textContent=seats[preferred][0]
 }
 function seatLabel(){
+  if(mobile)body.classList.toggle('travelling',travelling())
   if(drag?.pivot||drag?.pan)drag=null
   if(!mouseMode())releaseLook()
   personLabel()
@@ -1108,6 +1111,7 @@ function openSheet(kind){
     <div class="row"><button class="tab chosen" data-do="back-main">回到赣州</button><button class="tab" data-do="luo">重看洛城</button><button class="tab" data-do="home">返回首页</button></div>`:`
     <h3>赣州站　·　第 100 场</h3><p>舞台时间已到 ${clock(total,true)}。</p>
     <div class="row"><button class="tab chosen" data-do="restart">重新开始</button><button class="tab" data-do="home">返回首页</button></div>`
+  if(kind==='help'&&mobile)info.innerHTML='<h3>横屏看现场</h3><p>单指滑动环看，双指捏合调远近。自动绕场时上下滑动调高度。点「沉浸」隐藏界面，轻点画面恢复。</p><h3>场馆漫步</h3><p>左手移动摇杆，右手转视角。推到摇杆边缘可以跑步。自由移动时双指上下滑动升降。</p><h3>本机素材</h3><p>点首页「导入资源包」选择配套 ZIP，应用关闭后需重新选择。也可以在设置中临时加入本地文件。建议先在流畅画质下体验。演出有强光和频闪，可在设置中开启降低频闪。</p>'
   if(kind==='help'||kind==='finish')info.insertAdjacentHTML('beforeend',credits)
   info.scrollTop=0
 }
@@ -1693,10 +1697,11 @@ function advanceFlight(){
 function moveCamera(dt,buttons){
   const d=Math.min(dt,.1)*(held.has('ShiftLeft')||held.has('ShiftRight')?2.2:1)
   const axis=(pos,neg)=>Number(buttons.has('Key'+pos))-Number(buttons.has('Key'+neg))
-  const x=axis('D','A'),z=axis('S','W'),y=axis('E','Q')
+  const pad=mobile&&travelling()?window.concert.pad:null
+  const x=pad?.x||axis('D','A'),z=pad?.y||axis('S','W'),y=axis('E','Q')
   if(travelling()){
     const fine=buttons.has('ControlLeft')||buttons.has('ControlRight')
-    stage.travel(x,z,y,buttons.has('ShiftLeft')||buttons.has('ShiftRight'),dt,fine,stepBob)
+    stage.travel(x,z,y,pad?.run||buttons.has('ShiftLeft')||buttons.has('ShiftRight'),dt,fine,stepBob)
     return
   }
   if(x||z||y){
@@ -1766,6 +1771,49 @@ function frame(){
   else if(test)setTimeout(frame,16)
   else requestAnimationFrame(frame)
 }
+if(mobile)window.concert.attach({
+  async apply(next){
+    live.stop()
+    sound.clear()
+    pack=next
+    complete=true
+    apronText='歌词'
+    setRecordings(pack.audio)
+    Object.assign(linesByPart,pack.captions)
+    stage.setArt(pack.art)
+    if(!home){sound.init();live.init(sound.ctx)}
+    await readScreenFolder()
+    for(const key of Object.keys(screenButtons))setScreens(key,true)
+    $('[data-do=chapters]').textContent='六字与歌词屏'
+    $('.showDate').textContent='2026.12.05　·　36 段现场录音　·　3 小时 15 分'
+    if(panel)dismiss()
+    notice('完整演出素材已载入',2400)
+  },
+  pinch(d,x,y,dy){
+    if(home||panel)return
+    if(!roaming&&!stage.following)manualView()
+    stage.zoom(d*(roaming?1150:stage.following?800:1500),x,y)
+    if(flying()||stage.following||roaming)stage.move(0,0,dy*(stage.following?.055:.1))
+  },
+  suspend(){
+    held.clear();drag=null;stage.brake();saveTime()
+    live.audio?.pause();sound.track.pause();$('#encore')?.pause()
+    if(running)setRun(false)
+  },
+  reveal(){immersive(false);wake()},
+  endDrag(){drag=null;stage.aim()},
+  back(){
+    if(creator.open)backFromCreator()
+    else if(packPanel.modal.open)$('#packBack').click()
+    else if(panel)dismiss()
+    else if(studio.isOpen())studio.open(false)
+    else if(!board.hidden)consoleVisible(false)
+    else if(body.classList.contains('clear'))immersive(false)
+    else if(!home)toHome()
+    else return false
+    return true
+  }
+})
 await loading(90,'正在绘制首帧')
 stage.resize(quality);setRun(false);seatLabel();labelHome()
 paint(0,true)

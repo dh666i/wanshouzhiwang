@@ -508,6 +508,7 @@ async function assemble(scene,u,screens,sky,loading){
 }
 
 export async function venue(canvas,report,art={},loading=()=>{}){
+  const mobile=!!globalThis.concert?.mobile
   const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,antialias:false})
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.24,1080)
   camera.layers.enable(1)
@@ -521,10 +522,13 @@ export async function venue(canvas,report,art={},loading=()=>{}){
   const manager=new T.LoadingManager()
   const texturesReady=new Promise(resolve=>{manager.onLoad=resolve})
   const loader=new T.TextureLoader(manager),u={}
+  const maps=new Map()
+  if(mobile)loader.setCrossOrigin(undefined)
   const texture=(name,repeat=false)=>{
     const tex=loader.load(art[name]??'./media/'+name)
+    maps.set(name,tex)
     if(repeat)tex.wrapS=tex.wrapT=T.RepeatWrapping
-    tex.anisotropy=8
+    tex.anisotropy=mobile?2:8
     return tex
   }
   const canvasLabel=document.createElement('canvas')
@@ -673,7 +677,7 @@ export async function venue(canvas,report,art={},loading=()=>{}){
   const unassigned=slot=>!slot.localActive.value&&slot.localMap.value.x>=0
   // Layer 2 contains the figure, attached props and physical paper shower.
   const relayCamera=new T.PerspectiveCamera(38,tower.width/tower.height,.25,370)
-  const feed=new T.WebGLRenderTarget(Math.round(1000*relayCamera.aspect),1000,{type:T.HalfFloatType,minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true})
+  const feed=new T.WebGLRenderTarget(Math.round(1000*relayCamera.aspect),1000,{type:renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')?T.HalfFloatType:T.UnsignedByteType,minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true})
   u.monitor.value=feed.texture
   feed.texture.anisotropy=8
   const relayAt=vec(),relayLook=vec()
@@ -889,14 +893,17 @@ export async function venue(canvas,report,art={},loading=()=>{}){
     stopZoom()
     quality=q
     canvas.style.setProperty('--frame',innerWidth/innerHeight)
-    scale=Math.min(devicePixelRatio*quality,5120/canvas.clientWidth,2880/canvas.clientHeight)
+    const cw=canvas.clientWidth,ch=canvas.clientHeight
+    if(!cw||!ch)return
+    const budget=quality<.8?420000:quality<1?720000:quality<1.3?1050000:1600000
+    scale=mobile?Math.min(Math.min(devicePixelRatio,1.8)*quality,Math.sqrt(budget/(cw*ch))):Math.min(devicePixelRatio*quality,5120/cw,2880/ch)
     const w=Math.round(canvas.clientWidth*scale),h=Math.round(canvas.clientHeight*scale)
     renderer.setSize(w,h,false)
     camera.aspect=w/h
     u.pixel.value=h
-    fx.size(w,h,quality)
+    fx.size(w,h,mobile?Math.min(quality,.99):quality)
     // Budget for a full-height tower close-up while preserving the low-cost profile.
-    const feedHeight=8*Math.ceil(clamp(h*(quality<.8?.77:quality<1?.9:1.1),576,2160)/8)
+    const feedHeight=8*Math.ceil(clamp(h*(quality<.8?.77:quality<1?.9:1.1),mobile?320:576,mobile?960:2160)/8)
     feed.setSize(Math.round(feedHeight*relayCamera.aspect),feedHeight)
   }
   // Preview with the existing renderer. Cancel restores even a hand-positioned
@@ -1980,6 +1987,11 @@ export async function venue(canvas,report,art={},loading=()=>{}){
   }
   resize()
   const api={resize,render,seat,preview,change,aim,screens,capture,holdPose,
+    setArt(assets){
+      for(const [name,map] of maps)if(assets[name]){
+        loader.load(assets[name],next=>{map.image=next.image;map.needsUpdate=true;next.dispose()})
+      }
+    },
     showHand:true,
     stickColour:area=>stickColour(panelState,u,area),
     get drone(){return !!goals.gaze?.drone},

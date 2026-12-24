@@ -125,7 +125,7 @@ export function optics(renderer) {
   // Normal viewing resolves only colour. Enable a sampled depth/stencil
   // attachment on demand and retain the curtain's stencil operations.
   const buffer=(depthBuffer=false)=>new T.WebGLRenderTarget(8,8,{
-    type:T.HalfFloatType,depthBuffer,stencilBuffer:depthBuffer,
+    type:renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')?T.HalfFloatType:T.UnsignedByteType,depthBuffer,stencilBuffer:depthBuffer,
     resolveDepthBuffer:false,resolveStencilBuffer:false
   })
   const main=buffer(true),glow=Array.from({length:3},()=>[buffer(),buffer()])
