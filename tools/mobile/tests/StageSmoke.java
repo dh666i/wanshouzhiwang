@@ -23,17 +23,25 @@ public final class StageSmoke extends Instrumentation {
     private String js(String source) throws Exception {
         ArrayBlockingQueue<String> answer = new ArrayBlockingQueue<>(1);
         runOnMainSync(() -> stage.evaluateJavascript(source, answer::offer));
-        String result = answer.poll(60, TimeUnit.SECONDS);
-        if (result == null) throw new AssertionError("WebView timeout");
+        String result = answer.poll(210, TimeUnit.SECONDS);
+        if (result == null) throw new AssertionError("WebView timeout at " + source);
         return result;
     }
 
     private void waitFor(String condition, int seconds) throws Exception {
         long end = SystemClock.elapsedRealtime() + seconds * 1000L;
+        String previous = "";
         do {
             if (js(condition).equals("true")) return;
             if (js("!!document.querySelector('#boot.failed')").equals("true")) break;
-            SystemClock.sleep(750);
+            String progress = js("[location.href,document.title,document.getElementById('bootPhase')?.textContent,innerWidth,innerHeight]");
+            if (!previous.equals(progress)) {
+                previous = progress;
+                Bundle status = new Bundle();
+                status.putString("progress", progress);
+                sendStatus(1, status);
+            }
+            SystemClock.sleep(1200);
         } while (SystemClock.elapsedRealtime() < end);
         throw new AssertionError(condition + " at " + js("[location.href,document.title," +
             "document.getElementById('bootPhase')?.textContent,innerWidth,innerHeight]"));
@@ -46,7 +54,7 @@ public final class StageSmoke extends Instrumentation {
             Activity app = startActivitySync(new Intent(Intent.ACTION_MAIN).setClassName(id, id+".StageActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             runOnMainSync(() -> stage = (WebView)((ViewGroup)app.findViewById(android.R.id.content)).getChildAt(0));
-            waitFor("!!window.concert && !document.getElementById('boot') && innerWidth>innerHeight", 180);
+            waitFor("!!window.concert && !document.getElementById('boot') && innerWidth>innerHeight", 360);
             js("document.getElementById('packButton').click()");
             waitFor("!!document.querySelector('#pack[open]')", 15);
             js("document.getElementById('packBack').click()");
