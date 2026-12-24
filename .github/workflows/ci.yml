@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Check tracked files and local references
+      - name: Check tracked files, cover image and local references
         run: npm run test:repo
       - name: Install locked dependencies without running install hooks
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -33,7 +33,3 @@ jobs:
         run: npm test
       - name: Check Python source syntax
         run: python3 -m compileall -q tools
-      - name: Verify the repository illustration
-        run: |
-          node tools/banner.mjs
-          git diff --exit-code -- docs/banner.svg
