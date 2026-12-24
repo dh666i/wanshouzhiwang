@@ -1,4 +1,5 @@
 import {venue} from './venue.js'
+import {loading} from './loading.js'
 import {corners,stairs} from './promenade.js'
 import {orbitRate,rateStep,ratePosition,rateFromPosition,orbitPeriod,tourBounds,flightSteps,flightSetting,skySeats} from './camera-motion.js'
 import {seats,sections,sectionOf,defaultSeat,seatKey,savedView,lampCamera,towerCamera} from './seating.js'
@@ -50,6 +51,7 @@ const saved=(k,defaultValue)=>test||localStorage[k]==null?defaultValue:Number(lo
 const save=(k,v)=>{if(!test)localStorage[k]=v}
 let scrubbing=false
 const sound=new Sound(notice),desk=new Desk()
+await loading(18,'正在检查本地资源包')
 const pack=await window.concert.pack.info()
 const complete=!!pack?.audio,live=new LiveClock(notice)
 const apronText=complete?'歌词':'曲名'
@@ -60,15 +62,12 @@ if(complete){
   Object.assign(linesByPart,pack.captions)
   $('.showDate').textContent='2026.12.05　·　36 段现场录音　·　3 小时 15 分'
 }
-let stage
-try{stage=venue(world,name=>{
+await loading(24,'正在初始化三维场景')
+const stage=await venue(world,name=>{
   const text='视频无法播放，已恢复原画面 · '+name
   if($('#screen-status'))$('#screen-status').textContent=text
   else notice(text,4000)
-},pack?.art)}catch(e){
-  $('#boot span').textContent='无法初始化三维场景，请检查显卡驱动和 WebGL 2 支持。按 '+(mac?'⌘ Q':'Alt + F4')+' 退出。'
-  throw e
-}
+},pack?.art,loading)
 let eaves=!!saved('eaves',0)
 const screenButtons={mainScreens:$('[data-do=mainScreens]'),towerScreens:$('[data-do=towerScreens]')}
 function setScreens(name,on){
@@ -89,6 +88,7 @@ async function readScreenFolder(){
   const status=$('#screen-library')
   if(status)status.textContent=libraryText
 }
+await loading(82,'正在匹配舞台屏幕')
 await readScreenFolder()
 function monitorScreens(){
   const el=$('#screen-monitor')
@@ -1537,7 +1537,7 @@ world.onwheel=e=>{
 }
 world.ondblclick=e=>{if(!home&&!panel&&!mouseLook()&&!firstPerson()&&!e.altKey)immersive()}
 window.addEventListener('keydown',e=>{
-  if(packPanel.modal.open)return
+  if(packPanel.modal.open||$('main').inert)return
   const k=e.code
   if(e.defaultPrevented||e.isComposing)return
   if(e.altKey||e.metaKey)return
@@ -1766,9 +1766,9 @@ function frame(){
   else if(test)setTimeout(frame,16)
   else requestAnimationFrame(frame)
 }
+await loading(90,'正在绘制首帧')
 stage.resize(quality);setRun(false);seatLabel();labelHome()
 paint(0,true)
-$('#boot').style.opacity=0
-setTimeout(()=>$('#boot').remove(),750)
+await loading(100,'现场已就绪')
 stamp=performance.now()
-frame()
+requestAnimationFrame(frame)

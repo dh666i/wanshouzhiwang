@@ -9,7 +9,7 @@ app.on('window-all-closed',()=>app.quit())
 app.whenReady().then(async()=>{
   const win=new BrowserWindow({
     title:'万兽之王 · 实时舞台模拟器',width:1540,height:880,minWidth:920,minHeight:540,
-    show:false,frame:false,autoHideMenuBar:true,backgroundColor:'#08080b',
+    show:false,frame:false,autoHideMenuBar:true,backgroundColor:'#090809',
     webPreferences:{preload:path.join(__dirname,'bridge.cjs'),sandbox:true,
       contextIsolation:true,nodeIntegration:false,spellcheck:false}
   })
@@ -30,11 +30,13 @@ app.whenReady().then(async()=>{
   require('./screen-folder.cjs')(ipcMain,wc,path.join(__dirname,'..','屏幕视频'))
   ipcMain.on('command',(e,key)=>{
     if(e.sender!==wc||e.senderFrame!==wc.mainFrame)return
+    if(key==='retry'&&wc.getURL()===entry)wc.reloadIgnoringCache()
     if(key==='full')win.setFullScreen(!win.isFullScreen())
     if(key==='min')win.minimize()
     if(key==='exit')win.close()
   })
-  await win.loadFile(file)
+  // Paint the first splash at the maximized size, keeping the normal restore bounds.
   win.maximize()
+  await win.loadFile(file)
   win.show()
 }).catch(error=>{console.error(error);app.exit(1)})

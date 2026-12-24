@@ -58,7 +58,7 @@ function mesh(scene,geo,material,x=0,y=0,z=0){
 function plane(scene,mat,w,h,x,y,z,ry=0){
   const p=mesh(scene,new T.PlaneGeometry(w,h),mat,x,y,z);p.rotation.y=ry;return p
 }
-function assemble(scene,u,screens,sky){
+async function assemble(scene,u,screens,sky,loading){
   const rand=randomSource(), basic=new T.MeshBasicMaterial(),shell=new T.MeshLambertMaterial({side:T.DoubleSide})
   const boxes=[],lamps=[],bulbs=[],people=[],fog=[],rays=[]
   const o=new T.Object3D(),Y=vec(0,1,0),A=vec(),B=vec(),axis=vec()
@@ -220,6 +220,7 @@ function assemble(scene,u,screens,sky){
       for(const z of [-1,1]) glow([z*2.45,.21,s*(42+i*5.5)],1,.84)
     }
   }
+  await loading(45,'正在安装屏幕与灯架')
   // Inner oval, lane lines, field passageways and barriers at the audience blocks.
   const surfaceGrass=plane(scene,new T.MeshLambertMaterial({color:0x16251f}),196,130,0,-.121,0)
   surfaceGrass.rotation.x=-pi/2
@@ -500,12 +501,13 @@ function assemble(scene,u,screens,sky){
   particles(scene,u,bulbs,'FIXTURES')
   particles(scene,u,fog,'DUST')
   const fixtures=lightingRig(scene,{...u,t:u.rigPhase},rays)
+  await loading(60,'正在布置人物与舞美')
   const model=scenery(scene,u,screens,sky)
   model.panTargets.push(...panels)
   return {...model,roofSet,fixtures,lyrics,nearby}
 }
 
-export function venue(canvas,report,art={}){
+export async function venue(canvas,report,art={},loading=()=>{}){
   const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,antialias:false})
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.24,1080)
   camera.layers.enable(1)
@@ -516,7 +518,9 @@ export function venue(canvas,report,art={}){
   keyLight.position.set(15,56,20)
   scene.add(light,keyLight)
   light.layers.enable(2);keyLight.layers.enable(2)
-  const loader=new T.TextureLoader(),u={}
+  const manager=new T.LoadingManager()
+  const texturesReady=new Promise(resolve=>{manager.onLoad=resolve})
+  const loader=new T.TextureLoader(manager),u={}
   const texture=(name,repeat=false)=>{
     const tex=loader.load(art[name]??'./media/'+name)
     if(repeat)tex.wrapS=tex.wrapT=T.RepeatWrapping
@@ -654,12 +658,15 @@ export function venue(canvas,report,art={}){
   const conduct=lightControl(u)
   const screens=screenTracks(renderer.capabilities.maxTextureSize,report)
   const pool=poolMirror(renderer,scene,u)
-  const set=assemble(scene,u,screens,pool.sky),fx=optics(renderer)
+  await loading(32,'正在搭建场馆与看台')
+  const set=await assemble(scene,u,screens,pool.sky,loading),fx=optics(renderer)
+  await loading(74,'正在布置场外灯光')
   const spectatorLamp=walkLight(scene)
   const panorama=buildExterior(scene,u,pool.uniforms)
   const canopyLights=canopyShow(scene,pool.sky,u)
   const motifLights=motifs(scene,u)
   const horizon=horizonRig(pool.sky,u)
+  await texturesReady
   const wallSlots=faces.map(screens.bind)
   const leafSlots=faces.map(face=>screens.bind('flip-'+face))
   const towerSlots=['1a','1b','2a','2b','3a','3b','4a','4b'].map(s=>screens.bind('tower'+s))
