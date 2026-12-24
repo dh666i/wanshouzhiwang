@@ -600,7 +600,8 @@ function enter(t=time,play=true){
   const atHome=home
   home=false;ended=false;body.classList.remove('home')
   if(atHome){stage.change(false);setSeat(preferred,true)}
-  sound.init()
+  // Silent mobile playback must work even if the WebView has no Web Audio.
+  if(!mobile||complete||sound.url)sound.init()
   if(complete)live.init(sound.ctx)
   seek(t);setRun(play)
   stamp=performance.now()

@@ -11,7 +11,10 @@ export class Sound {
   }
   init(){
     if(this.ctx){this.ctx.resume();return}
-    this.ctx=new AudioContext()
+    const Context=globalThis.AudioContext??globalThis.webkitAudioContext
+    if(!Context)return
+    try{this.ctx=new Context()}catch{return}
+    if(!this.ctx.createMediaElementSource)return
     this.meter=this.ctx.createAnalyser()
     this.meter.fftSize=512
     this.data=new Uint8Array(this.meter.frequencyBinCount)

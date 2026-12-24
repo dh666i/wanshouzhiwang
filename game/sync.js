@@ -13,7 +13,12 @@ export class LiveClock {
    this.reset()
  }
  init(context){
-   if(this.fft)return
+   if(this.audio)return
+   if(!context?.createMediaElementSource){
+     this.audio=new Audio()
+     this.next=new Audio()
+     return
+   }
    const fft=this.fft=context.createAnalyser()
    fft.fftSize=2048;fft.smoothingTimeConstant=.43
    this.data=new Uint8Array(fft.frequencyBinCount)
@@ -112,7 +117,7 @@ export class LiveClock {
    if(!this.ready)return t
    const pos=v.currentTime
    if(pos>this.lastPos+.01){this.lastProgress=now;this.lastPos=pos}
-   if(vol)this.measure(now)
+   if(vol&&this.fft)this.measure(now)
    else{this.meter.fill(0);this.attack=0}
    if(v.duration-pos<10&&tracks[part.id+1]){
      const src=recording(part.id+1)
