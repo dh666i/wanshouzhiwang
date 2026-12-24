@@ -34,7 +34,7 @@ const required=['LICENSE','game/lib/LICENSE','package.json','package-lock.json',
   'tools/build-win.mjs',icon,
   'README.md','CONTRIBUTING.md','THIRD_PARTY_NOTICES.md','.github/workflows/ci.yml',cover,...art,...gallery,...authorCodes.keys()]
 for(const key of required)assert.ok(names.has(key),'Missing from Git: '+key)
-const allowed=/^(?:LICENSE|game\/lib\/LICENSE|\.git(?:ignore|attributes)|package(?:-lock)?\.json|tools\/atelier\/hm08-arms\.json|[\w.-]+\.md|docs\/[\w./-]+\.(?:md|svg)|\.github\/[\w./-]+\.(?:md|yml|yaml)|(?:game|tools)\/[\w./-]+\.(?:[cm]?js|py|html|css|md))$/
+const allowed=/^(?:LICENSE|game\/lib\/LICENSE|\.git(?:ignore|attributes)|package(?:-lock)?\.json|tools\/atelier\/hm08-arms\.json|[\w.-]+\.md|docs\/[\w./-]+\.(?:md|svg)|\.github\/[\w./-]+\.(?:md|yml|yaml)|(?:game|tools)\/[\w./-]+\.(?:[cm]?js|py|html|css|md)|tools\/mobile\/[\w./-]+\.(?:java|xml|m|plist))$/
 const sensitive=/(?:-----BEGIN [\w ]*PRIVATE KEY-----|\b(?:sk-|gh[pousr]_|github_pat_)[a-zA-Z0-9_-]{24,}|(?:[A-Z]:[\\/](?:Users|Code)[\\/]|\/Users\/[^/]+\/)|\b\d{5,12}@(?:qq|163)\.com\b|data:(?:audio|video|image)\/[a-z.+-]+;base64,)/i
 const batch=git(['cat-file','--batch'],{input:records.map(r=>r.hash+'\n').join('')})
 let offset=0

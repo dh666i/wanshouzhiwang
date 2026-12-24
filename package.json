@@ -14,6 +14,7 @@
   "scripts": {
     "start": "electron .",
     "build:win": "node tools/build-win.mjs",
+    "build:mac": "node tools/build-mac.mjs",
     "test": "node tools/tests.mjs",
     "test:walk": "node tools/test-promenade.mjs && node tools/test-walk-light.mjs",
     "test:lights": "node tools/test-light-score.mjs && node tools/test-lightstick.mjs",
@@ -21,7 +22,11 @@
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
+    "@electron/packager": "20.3.1",
+    "@noble/hashes": "2.0.1",
     "electron": "45.8.2",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.58.2",
     "resedit": "3.1.1",
     "yazl": "3.3.1"
   },

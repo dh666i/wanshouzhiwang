@@ -60,3 +60,10 @@ manifest.json
 *.partial
 *.bak
 *.db
+*.ipa
+*.apk
+*.keystore
+*.jks
+*.mobileprovision
+*.cer
+*.der

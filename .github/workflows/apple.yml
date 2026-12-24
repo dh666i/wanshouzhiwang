@@ -1,0 +1,59 @@
+name: Apple packages
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target
+        type: choice
+        options: [mac, ios]
+        required: true
+      recipient:
+        description: Base64 DER public certificate for encrypted transfer
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ inputs.platform }}
+    runs-on: macos-15
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check source and install locked build tools
+        run: |
+          npm run test:repo
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and verify universal macOS ZIP
+        if: inputs.platform == 'mac'
+        run: STAGE_SMOKE=1 npm run build:mac
+      - name: Build and verify iPhone and iPad IPA
+        if: inputs.platform == 'ios'
+        run: npm run build:ios
+      - name: Encrypt package for requester
+        env:
+          RECIPIENT: ${{ inputs.recipient }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          ssl="$(brew --prefix openssl@3)/bin/openssl"
+          printf '%s' "$RECIPIENT" | base64 -D | "$ssl" x509 -inform DER -out "$RUNNER_TEMP/recipient.crt"
+          if [ "$PLATFORM" = mac ]; then files=(release/v*/*.zip); else files=(release/v*/*.ipa); fi
+          test "${#files[@]}" = 1
+          shasum -a 256 "${files[0]}"
+          "$ssl" cms -encrypt -binary -stream -aes-256-cbc -outform DER -in "${files[0]}" -out "$PLATFORM.cms" "$RUNNER_TEMP/recipient.crt"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: stage-${{ inputs.platform }}
+          path: ${{ inputs.platform }}.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error

@@ -5,11 +5,11 @@ import {createHash} from 'node:crypto'
 import {createReadStream,createWriteStream,existsSync,mkdirSync,mkdtempSync,readFileSync,
   readdirSync,renameSync,rmdirSync,rmSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
-import {dirname,join,normalize} from 'node:path'
-import {Readable} from 'node:stream'
+import {dirname,join} from 'node:path'
 import {pipeline} from 'node:stream/promises'
 import {fileURLToPath} from 'node:url'
-import {createPackageFromStreams,extractFile,getRawHeader} from '@electron/asar'
+import {getRawHeader} from '@electron/asar'
+import {writeApp} from './desktop-archive.mjs'
 import {NtExecutable,NtExecutableResource,Resource,Data} from 'resedit'
 import yazl from 'yazl'
 
@@ -17,7 +17,7 @@ assert.ok(process.platform==='win32'&&process.arch==='x64','Build on Windows wit
 const root=fileURLToPath(new URL('..',import.meta.url))
 const pkg=JSON.parse(indexedFiles.get('package.json'))
 const lock=JSON.parse(indexedFiles.get('package-lock.json'))
-const {name,version,description,main,type,author,license,repository,dependencies}=pkg
+const {name,version,author,license,dependencies}=pkg
 const product='万兽之王实时舞台建模',folder=product+' v'+version,exeName=folder+'.exe'
 const zipName=folder+' Windows x64.zip'
 const release=join(root,'release','v'+version)
@@ -31,27 +31,6 @@ for(const [mod,pin] of Object.entries({...pkg.devDependencies,...dependencies,pe
   const key='node_modules/'+mod
   assert.equal(lock.packages[key].version,pin,mod)
   assert.equal(JSON.parse(read(key+'/package.json')).version,pin,'Run npm ci to restore '+mod)
-}
-
-// Only application code and the two JS modules used by the ZIP importer are needed.
-async function writeApp(archive){
-  const files=new Map([...indexedFiles].filter(([path])=>path.startsWith('game/')))
-  const manifest={name,version,description,main,type,author,license,repository,dependencies}
-  files.set('package.json',Buffer.from(JSON.stringify(manifest,null,2)))
-  for(const mod of ['yauzl','pend']){
-    const names=['index.js','package.json','LICENSE']
-    if(mod==='yauzl')names.push('crc32.js','fd-slicer.js')
-    for(const file of names){
-      const key='node_modules/'+mod+'/'+file
-      files.set(key,read(key))
-    }
-  }
-  await createPackageFromStreams(archive,Array.from(files,([path,data])=>({
-    path,type:'file',unpacked:false,stat:{size:data.length,mode:0o100644},
-    streamGenerator:()=>Readable.from([data])
-  })))
-  for(const [path,data] of files)assert.ok(extractFile(archive,normalize(path)).equals(data),'ASAR mismatch: '+path)
-  console.log('OK | app.asar | '+files.size+' verified files')
 }
 
 function writeExecutable(path,archive){

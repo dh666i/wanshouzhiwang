@@ -31,7 +31,8 @@ app.whenReady().then(async()=>{
     (_,cb)=>cb({cancel:true}))
   require('./lightstick-picker.cjs')(ipcMain,win,entry)
   require('./media-pack.cjs').install({app,win,ipcMain,dialog,entry})
-  const base=app.isPackaged?path.dirname(process.execPath):app.getAppPath()
+  const base=!app.isPackaged?app.getAppPath():process.platform==='darwin'
+    ?path.resolve(process.resourcesPath,'../../..'):path.dirname(process.execPath)
   require('./screen-folder.cjs')(ipcMain,wc,path.join(base,'屏幕视频'))
   ipcMain.on('command',(e,key)=>{
     if(e.sender!==wc||e.senderFrame!==wc.mainFrame)return
