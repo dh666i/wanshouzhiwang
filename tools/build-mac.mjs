@@ -69,23 +69,4 @@ for(const bin of ['MacOS/'+name,'Frameworks/Electron Framework.framework/Electro
 const sha=createHash('sha256').update(readFileSync(target)).digest('hex')
 console.log('ZIP SHA256',sha)
 writeFileSync(target+'.sha256',sha+'  '+target.split('/').at(-1)+'\n')
-if(process.env.STAGE_SMOKE==='1'){
-  const {_electron}=await import('playwright-core')
-  const exe=join(copy,'Contents/MacOS',name)
-  const live=await _electron.launch({executablePath:exe,args:['--user-data-dir='+join(tmp,'profile'),'--mute-audio','--disable-background-networking','--use-angle=swiftshader','--enable-unsafe-swiftshader'],timeout:45000})
-  try{
-    const page=await live.firstWindow({timeout:30000})
-    page.on('pageerror',e=>console.error(e.message.slice(0,300)))
-    page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,260))})
-    await page.waitForFunction(()=>!document.querySelector('#boot')||document.querySelector('#boot.failed'),null,{timeout:160000})
-    const failed=await page.locator('#boot.failed').count()
-    if(failed)throw Error(await page.locator('#bootPhase').innerText())
-    assert.equal(await page.locator('#releaseTag').textContent(),'v'+version)
-    await page.locator('#packButton').click()
-    assert(await page.locator('#pack[open]').isVisible())
-    await page.locator('#packBack').click()
-    await page.locator('[data-do=enter]').click()
-    await page.waitForFunction(()=>document.getElementById('scrub').valueAsNumber>.1)
-    console.log('Mac smoke passed',process.arch,await page.title())
-  }finally{await live.close()}
-}
+if(process.env.STAGE_SMOKE==='1')await import('./smoke-mac.mjs')

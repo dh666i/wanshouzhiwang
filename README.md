@@ -6,7 +6,7 @@
 [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-bc8150)](LICENSE)
 [![适合初次参与](https://img.shields.io/github/issues/dh666i/wanshouzhiwang/good%20first%20issue?label=good%20first%20issue)](https://github.com/dh666i/wanshouzhiwang/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
 
-从看台选一个座位，沿内场跑一圈，或者站在主唱的位置看灯海。这个由歌迷制作的非官方桌面项目用 **Three.js 和 Electron** 实时渲染《万兽之王》舞台。赣州站 36 段编排共 3 小时 15 分 20 秒，《洛城》有独立的洛阳站时间轴。
+从看台选一个座位，沿内场跑一圈，或者站在主唱的位置看灯海。这个由歌迷制作的非官方项目用 **Three.js** 实时渲染《万兽之王》舞台，电脑版使用 Electron，手机和平板使用系统 WebView。赣州站 36 段编排共 3 小时 15 分 20 秒，《洛城》有独立的洛阳站时间轴。
 
 **[☕ 请作者喝杯咖啡](#请作者喝杯咖啡) · [提舞美建议](https://github.com/dh666i/wanshouzhiwang/issues/new?template=stage.yml) · [报告问题](https://github.com/dh666i/wanshouzhiwang/issues/new?template=bug.yml) · [找任务](https://github.com/dh666i/wanshouzhiwang/issues) · [贡献指南](CONTRIBUTING.md) · [讨论区](https://github.com/dh666i/wanshouzhiwang/discussions)**
 
@@ -100,7 +100,7 @@
 
 观看前可以在程序设置中开启「降低频闪」。现场视频仍可能含有闪光，对闪光敏感请避免观看或开启实体灯联动。
 
-## 启动电脑版
+## 在电脑、手机和平板上观看
 
 ### Windows x64 免安装版
 
@@ -108,7 +108,22 @@
 
 直接点 **进入现场** 即可体验静音舞美。完整演出资源包是单独的 ZIP，使用首页的 **导入资源包** 选择它。详见[导入说明](docs/media.md)。
 
-### 从源码启动
+### Mac 通用版
+
+适用于 macOS 13 及以上版本的 Apple 芯片和 Intel Mac。用访达解压 `macOS Universal.zip`，将 **万兽之王.app** 拖到「应用程序」后打开。包内已包含运行环境。应用使用本地临时签名，未经 Apple Developer ID 签名或公证，首次打开可能受系统安全策略限制。
+
+### Android、iPhone 和 iPad
+
+| 平台 | 安装条件 |
+| --- | --- |
+| Android 9 及以上 | 安装已签名的 APK，需要支持 WebGL 2 的设备和较新的 Android System WebView |
+| iOS / iPadOS 16.4 及以上 | `iOS unsigned.ipa` 是 arm64 真机包。安装前需要用有效的 Apple 签名证书和匹配的描述文件签名 |
+
+横屏打开后点 **进入现场**。单指拖动看向不同方向，双指捏合调整距离，漫步模式下可用左侧摇杆移动。工具栏放不下时可以左右滑动。手机和平板仅提供虚拟宝宝剑。
+
+手机端使用素材时，把配套的完整 ZIP 原文件存到本机，在首页点 **导入资源包 → 选择 ZIP**。应用按需读取，保留原文件即可。重新启动应用后需重新选择。系统文件选择器可能创建临时副本，请预留足够的空间。手机端检查素材清单、文件目录、字幕和贴图，未逐一校验影音内容，请使用可信来源的原文件。
+
+### 从源码启动电脑版
 
 建议使用 Windows、支持 WebGL 2 的显卡、Git 和 [Node.js 24 LTS](https://nodejs.org/)。项目要求 Node.js 22.12 或更新版本。运行已有模型无需安装 Blender。
 
@@ -139,7 +154,19 @@ npm start
 
 在 Windows x64 上克隆仓库并运行 `npm ci`。将本次修改加入 Git 暂存区，运行 `npm test` 和 `npm run build:win`。构建脚本校验 Git 索引、版本和运行依赖，从索引读取程序文件，在 `release/v版本号/` 下生成 ZIP 和对应的 SHA-256 校验文件。构建不会收录本地演出资源包或观看进度。
 
-## 素材包和静音模式
+### 构建 Mac 和手机安装包
+
+在已安装依赖的仓库中，先将要构建的文件加入 Git 暂存区，运行 `npm run test:repo` 和 `npm test`。以下命令在 `release/v版本号/` 下输出各平台的文件和 SHA-256 校验值。
+
+| 命令 | 构建环境 |
+| --- | --- |
+| `npm run build:mac` | macOS、Xcode 命令行工具和可下载两种架构 Electron 的网络。设置 `STAGE_SMOKE=1` 可在解压后启动并检查进场 |
+| `npm run build:ios` | 已选中完整 Xcode 的 Mac，使用 iPhoneOS SDK 编译，不包含分发证书或描述文件 |
+| `npm run build:android` | JDK 17、Android SDK Platform 36、Build Tools 36.1.0，设置 `ANDROID_HOME` 指向 SDK |
+
+Android 构建还需要 `STAGE_KEYSTORE` 指向仓库外的签名密钥库，别名为 `stage`。通过环境变量 `STAGE_STORE_PASS` 提供库和密钥共用的密码。保管好密钥和密码，后续版本需要沿用同一签名才能覆盖安装。请勿把签名文件或密码提交到仓库。
+
+## 电脑版素材包和静音模式
 
 **克隆后可以直接体验静音舞美。** 仓库不含演出录音、现场视频、歌词正文或下载链接。主屏和四座竖屏按曲目实时绘制，台沿显示曲名。使用自己有权使用的兼容素材，可以恢复对应的现场内容。
 

@@ -34,7 +34,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Build and verify universal macOS ZIP
         if: inputs.platform == 'mac'
-        run: STAGE_SMOKE=1 npm run build:mac
+        run: npm run build:mac
       - name: Build and verify iPhone and iPad IPA
         if: inputs.platform == 'ios'
         run: npm run build:ios
@@ -57,3 +57,6 @@ jobs:
           compression-level: 0
           retention-days: 1
           if-no-files-found: error
+      - name: Open the unzipped Mac app and enter the show
+        if: inputs.platform == 'mac'
+        run: node tools/smoke-mac.mjs
