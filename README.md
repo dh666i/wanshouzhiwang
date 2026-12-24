@@ -8,6 +8,12 @@
 
 从看台选一个座位，沿内场跑一圈，或者站在主唱的位置看灯海。这个由歌迷制作的非官方项目用 **Three.js** 实时渲染《万兽之王》舞台，电脑版使用 Electron，手机和平板使用系统 WebView。赣州站 36 段编排共 3 小时 15 分 20 秒，《洛城》有独立的洛阳站时间轴。
 
+> **[下载程序 · v1.3.0](https://github.com/dh666i/wanshouzhiwang/releases/latest)**　Windows · macOS · Android · iOS（需自行签名）
+>
+> **[资源包下载 · 夸克网盘](https://pan.quark.cn/s/9e81cabfe7f6?pwd=gXYS)**　提取码 `gXYS`　·　[导入说明](docs/media.md)
+>
+> 想先看舞美，打开程序点 **进入现场** 即可。使用完整演出素材时，请将 ZIP 原文件下载到本机，在程序首页点 **导入资源包**，选择该文件。
+
 **[☕ 请作者喝杯咖啡](#请作者喝杯咖啡) · [提舞美建议](https://github.com/dh666i/wanshouzhiwang/issues/new?template=stage.yml) · [报告问题](https://github.com/dh666i/wanshouzhiwang/issues/new?template=bug.yml) · [找任务](https://github.com/dh666i/wanshouzhiwang/issues) · [贡献指南](CONTRIBUTING.md) · [讨论区](https://github.com/dh666i/wanshouzhiwang/discussions)**
 
 ## 实机高光
@@ -110,14 +116,14 @@
 
 ### Mac 通用版
 
-适用于 macOS 13 及以上版本的 Apple 芯片和 Intel Mac。用访达解压 `macOS Universal.zip`，将 **万兽之王.app** 拖到「应用程序」后打开。包内已包含运行环境。应用使用本地临时签名，未经 Apple Developer ID 签名或公证，首次打开可能受系统安全策略限制。
+适用于 macOS 13 及以上版本的 Apple 芯片和 Intel Mac。用访达解压 Mac 通用版 ZIP，将 **万兽之王.app** 拖到「应用程序」后打开。包内已包含运行环境。应用使用本地临时签名，未经 Apple Developer ID 签名或公证，首次打开可能受系统安全策略限制。
 
 ### Android、iPhone 和 iPad
 
 | 平台 | 安装条件 |
 | --- | --- |
 | Android 9 及以上 | 安装已签名的 APK，需要支持 WebGL 2 的设备和较新的 Android System WebView |
-| iOS / iPadOS 16.4 及以上 | `iOS unsigned.ipa` 是 arm64 真机包。安装前需要用有效的 Apple 签名证书和匹配的描述文件签名 |
+| iOS / iPadOS 16.4 及以上 | 下载文件名以 `ios-unsigned.ipa` 结尾的 arm64 真机包。安装前需要用有效的 Apple 签名证书和匹配的描述文件签名 |
 
 横屏打开后点 **进入现场**。单指拖动看向不同方向，双指捏合调整距离，漫步模式下可用左侧摇杆移动。工具栏放不下时可以左右滑动。手机和平板仅提供虚拟宝宝剑。
 
@@ -168,7 +174,7 @@ Android 构建还需要 `STAGE_KEYSTORE` 指向仓库外的签名密钥库，别
 
 ## 电脑版素材包和静音模式
 
-**克隆后可以直接体验静音舞美。** 仓库不含演出录音、现场视频、歌词正文或下载链接。主屏和四座竖屏按曲目实时绘制，台沿显示曲名。使用自己有权使用的兼容素材，可以恢复对应的现场内容。
+**克隆后可以直接体验静音舞美。** 源码和安装包不含演出录音、现场视频或歌词正文。主屏和四座竖屏按曲目实时绘制，台沿显示曲名。使用自己有权使用的兼容素材，可以恢复对应的现场内容。
 
 1. 在首页点 **进入现场** 旁的 **导入资源包**。已有观看进度时，它在 **继续观看** 旁边。演出中按 **B** 打开设置也能导入。
 2. 选择完整演出 ZIP 原文件，再选存放位置。压缩包约 15.38 GB，解压另需 16 GB。建议用 NTFS 或 exFAT，选择项目目录之外的位置。
