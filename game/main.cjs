@@ -7,14 +7,18 @@ app.commandLine.appendSwitch('disable-component-update')
 app.on('window-all-closed',()=>app.quit())
 
 app.whenReady().then(async()=>{
+  const windows=process.platform==='win32'
+  if(windows)app.setAppUserModelId('cn.henng.wanshouzhiwang')
+  const iconDir=app.isPackaged?process.resourcesPath:path.join(app.getAppPath(),'tools')
   const win=new BrowserWindow({
-    title:'万兽之王 · 实时舞台模拟器',width:1540,height:880,minWidth:920,minHeight:540,
+    title:'万兽之王 · 实时舞台模拟器 v'+app.getVersion(),width:1540,height:880,minWidth:920,minHeight:540,
+    icon:windows?path.join(iconDir,'stage.ico'):undefined,
     show:false,frame:false,autoHideMenuBar:true,backgroundColor:'#090809',
     webPreferences:{preload:path.join(__dirname,'bridge.cjs'),sandbox:true,
       contextIsolation:true,nodeIntegration:false,spellcheck:false}
   })
   const wc=win.webContents
-  if(process.platform==='win32')win.removeMenu()
+  if(windows)win.removeMenu()
   wc.setWindowOpenHandler(()=>({action:'deny'}))
   wc.on('will-navigate',e=>e.preventDefault())
   const file=path.join(__dirname,'index.html'),entry=pathToFileURL(file).href
@@ -27,7 +31,8 @@ app.whenReady().then(async()=>{
     (_,cb)=>cb({cancel:true}))
   require('./lightstick-picker.cjs')(ipcMain,win,entry)
   require('./media-pack.cjs').install({app,win,ipcMain,dialog,entry})
-  require('./screen-folder.cjs')(ipcMain,wc,path.join(__dirname,'..','屏幕视频'))
+  const base=app.isPackaged?path.dirname(process.execPath):app.getAppPath()
+  require('./screen-folder.cjs')(ipcMain,wc,path.join(base,'屏幕视频'))
   ipcMain.on('command',(e,key)=>{
     if(e.sender!==wc||e.senderFrame!==wc.mainFrame)return
     if(key==='retry'&&wc.getURL()===entry)wc.reloadIgnoringCache()

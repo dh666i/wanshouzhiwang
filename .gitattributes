@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.webp binary
 *.png binary
+*.ico binary
 game/figure-data.js -diff linguist-generated=true
 game/grip-data.js -diff linguist-generated=true
 game/lib/* linguist-vendored=true

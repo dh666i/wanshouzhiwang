@@ -20,6 +20,5 @@ window.concert={
     }
   }
 }
-// The development app runs in the main world. The packaged app shares
-// this isolated preload world and needs no main-world exposure.
-DEV_ONLY: contextBridge.exposeInMainWorld('concert',window.concert)
+// Both the source checkout and the portable build use an isolated preload.
+contextBridge.exposeInMainWorld('concert',window.concert)

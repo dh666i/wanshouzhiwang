@@ -14,7 +14,10 @@ const records=git(['ls-files','--stage','-z']).toString().split('\0').filter(Boo
   return {hash:m[1],name:m[2]}
 })
 const names=new Set(records.map(r=>r.name))
+// Share the checked bytes with the Windows builder, including on dirty checkouts.
+export const indexedFiles=new Map()
 const text=new Map()
+const icon='tools/stage.ico'
 const cover='docs/luocheng.webp'
 const highlights=['yiwai','diamond','overture','snow'].map(key=>'docs/highlights/'+key)
 const gallery=new Set(highlights.flatMap(base=>[base+'.webp',base+'-still.webp']))
@@ -28,6 +31,7 @@ const art=new Set(['arches','bill','haze','lettering','masonry','nebula','palace
   ...Array.from({length:6},(_,i)=>'seal-'+(i+1))].map(n=>'game/media/'+n+'.webp'))
 const required=['LICENSE','game/lib/LICENSE','package.json','package-lock.json','game/index.html',
   'game/main.cjs','game/bridge.cjs','game/figure-data.js','game/grip-data.js','tools/atelier/hm08-arms.json',
+  'tools/build-win.mjs',icon,
   'README.md','CONTRIBUTING.md','THIRD_PARTY_NOTICES.md','.github/workflows/ci.yml',cover,...art,...gallery,...authorCodes.keys()]
 for(const key of required)assert.ok(names.has(key),'Missing from Git: '+key)
 const allowed=/^(?:LICENSE|game\/lib\/LICENSE|\.git(?:ignore|attributes)|package(?:-lock)?\.json|tools\/atelier\/hm08-arms\.json|[\w.-]+\.md|docs\/[\w./-]+\.(?:md|svg)|\.github\/[\w./-]+\.(?:md|yml|yaml)|(?:game|tools)\/[\w./-]+\.(?:[cm]?js|py|html|css|md))$/
@@ -40,6 +44,11 @@ for(const {hash,name} of records){
   assert.ok(id===hash&&type==='blob'&&Number(n)<100*1024*1024,'Unexpected object or size: '+name)
   const raw=batch.subarray(eol+1,eol+1+Number(n))
   offset=eol+2+Number(n)
+  indexedFiles.set(name,raw)
+  if(name===icon){
+    assert.equal(createHash('sha256').update(raw).digest('hex'),'a0a46fed36097912c244b808e1ac9a54e29f6667ce9d89648e3e2d8e600aa819','Check Windows icon')
+    continue
+  }
   if(authorCodes.has(name)){
     assert.equal(createHash('sha256').update(raw).digest('hex'),authorCodes.get(name),'Review author image change: '+name)
     continue
@@ -116,6 +125,15 @@ for(const base of highlights){
   assert.ok(readme.includes('src="'+base+'.webp"')&&readme.includes('srcset="'+base+'-still.webp"'),
     'Missing animation or reduced-motion alternative: '+base)
 }
-assert.equal(JSON.parse(text.get('package.json')).license,'GPL-3.0-only')
+const pkg=JSON.parse(text.get('package.json'))
+const lock=JSON.parse(text.get('package-lock.json'))
+assert.equal(pkg.license,'GPL-3.0-only')
+assert.match(pkg.version,/^\d+\.\d+\.\d+$/)
+assert.equal(lock.version,pkg.version)
+assert.equal(lock.packages[''].version,pkg.version)
+assert.deepEqual(lock.packages[''].dependencies,pkg.dependencies)
+assert.deepEqual(lock.packages[''].devDependencies,pkg.devDependencies)
+assert.equal(text.get('game/index.html').match(/id="releaseTag">([^<]+)</)?.[1],'v'+pkg.version,'Update the home page version')
+assert.ok(text.get('README.md').includes('万兽之王实时舞台建模 v'+pkg.version+'.exe'),'Update the Windows instructions')
 assert.ok(text.get('LICENSE').includes('Version 3, 29 June 2007'))
 console.log('OK | '+names.size+' indexed files | '+art.size+' local textures | '+highlights.length+' stage loops and stills | '+authorCodes.size+' author images | publication checks')
