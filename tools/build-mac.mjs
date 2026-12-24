@@ -64,7 +64,7 @@ run('ditto','-x','-k',target,unpack)
 const copy=join(unpack,dir.split('/').at(-1),name+'.app')
 run('codesign','--verify','--deep','--strict',copy)
 for(const bin of ['MacOS/'+name,'Frameworks/Electron Framework.framework/Electron Framework']){
-  run('lipo','-verify_arch','arm64','x86_64',join(copy,'Contents',bin))
+  run('lipo',join(copy,'Contents',bin),'-verify_arch','arm64','x86_64')
 }
 const sha=createHash('sha256').update(readFileSync(target)).digest('hex')
 console.log('ZIP SHA256',sha)

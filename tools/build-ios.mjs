@@ -58,7 +58,7 @@ for(const [file,size] of [['60x60@2x',120],['60x60@3x',180],['76x76',76],['76x76
 writeFileSync(join(tmp,'info.json'),JSON.stringify(info))
 run('plutil','-convert','binary1','-o',join(app,'Info.plist'),join(tmp,'info.json'))
 run('plutil','-lint',join(app,'Info.plist'))
-run('lipo','-verify_arch','arm64',binary)
+run('lipo',binary,'-verify_arch','arm64')
 const platform=read('vtool','-show-build',binary)
 assert.match(platform,/platform IOS\b/)
 console.log(platform)
