@@ -51,6 +51,8 @@
 
 ## 内容与许可
 
-提交即表示你有权提供自己的贡献，并同意以项目的 [GPL-3.0-only](LICENSE) 许可发布原创代码。第三方组件须保留来源和许可。不要提交现场影音、歌词正文、未经授权的图像、私有配置、二维码、个人数据、下载凭据或构建产物。使用你有权使用的本地素材进行验证。
+提交即表示你有权提供自己的贡献，并同意以项目的 [GPL-3.0-only](LICENSE) 许可发布原创代码。第三方组件须保留来源和许可。不要提交现场影音、歌词正文、未经授权的图像、私有配置、个人数据、下载凭据或构建产物。使用你有权使用的本地素材进行验证。
+
+仓库只收录作者迟迟提供的赞赏码、抖音码和微信联系码。提交 PR 时请勿添加其他二维码或替换作者收款信息。仓库检查会校验这三张原图的内容。
 
 Please fork the project, branch from `main`, describe the exact scene or reproduction steps, and run `npm test` and `npm run test:repo`. Keep concert media and personal information out of commits, issues and pull requests.

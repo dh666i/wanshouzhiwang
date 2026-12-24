@@ -1,6 +1,7 @@
 // Read the actual Git index so ignored local media and unstaged edits can't
 // hide what a pull request will publish. No network or media pack required.
 import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
 import {posix} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
@@ -17,11 +18,17 @@ const text=new Map()
 const cover='docs/luocheng.webp'
 const highlights=['yiwai','diamond','overture','snow'].map(key=>'docs/highlights/'+key)
 const gallery=new Set(highlights.flatMap(base=>[base+'.webp',base+'-still.webp']))
+// The original author's three public images are the only approved PNGs.
+const authorCodes=new Map([
+  ['game/media/appreciation.png','bb54de9764f2b305fd1b5c1eb5c227305cd69ee660ea017d64ad88f91ad9926e'],
+  ['game/media/douyin.png','1bce04b7641700bad4577935d4cbcbb9c5f6d51461e5767536cb50b084855f13'],
+  ['game/media/wechat.png','ee029c97e2d24fd89e07d79cf885dcf1da475289810157352a0af4975113dfe9']
+])
 const art=new Set(['arches','bill','haze','lettering','masonry','nebula','palace','ruins','title','wood',
   ...Array.from({length:6},(_,i)=>'seal-'+(i+1))].map(n=>'game/media/'+n+'.webp'))
 const required=['LICENSE','game/lib/LICENSE','package.json','package-lock.json','game/index.html',
   'game/main.cjs','game/bridge.cjs','game/figure-data.js','game/grip-data.js','tools/atelier/hm08-arms.json',
-  'README.md','CONTRIBUTING.md','THIRD_PARTY_NOTICES.md','.github/workflows/ci.yml',cover,...art,...gallery]
+  'README.md','CONTRIBUTING.md','THIRD_PARTY_NOTICES.md','.github/workflows/ci.yml',cover,...art,...gallery,...authorCodes.keys()]
 for(const key of required)assert.ok(names.has(key),'Missing from Git: '+key)
 const allowed=/^(?:LICENSE|game\/lib\/LICENSE|\.git(?:ignore|attributes)|package(?:-lock)?\.json|tools\/atelier\/hm08-arms\.json|[\w.-]+\.md|docs\/[\w./-]+\.(?:md|svg)|\.github\/[\w./-]+\.(?:md|yml|yaml)|(?:game|tools)\/[\w./-]+\.(?:[cm]?js|py|html|css|md))$/
 const sensitive=/(?:-----BEGIN [\w ]*PRIVATE KEY-----|\b(?:sk-|gh[pousr]_|github_pat_)[a-zA-Z0-9_-]{24,}|(?:[A-Z]:[\\/](?:Users|Code)[\\/]|\/Users\/[^/]+\/)|\b\d{5,12}@(?:qq|163)\.com\b|data:(?:audio|video|image)\/[a-z.+-]+;base64,)/i
@@ -33,6 +40,10 @@ for(const {hash,name} of records){
   assert.ok(id===hash&&type==='blob'&&Number(n)<100*1024*1024,'Unexpected object or size: '+name)
   const raw=batch.subarray(eol+1,eol+1+Number(n))
   offset=eol+2+Number(n)
+  if(authorCodes.has(name)){
+    assert.equal(createHash('sha256').update(raw).digest('hex'),authorCodes.get(name),'Review author image change: '+name)
+    continue
+  }
   if(art.has(name)||name===cover||gallery.has(name)){
     assert.ok(raw.toString('ascii',0,4)==='RIFF'&&raw.toString('ascii',8,12)==='WEBP','Invalid WebP: '+name)
     if(gallery.has(name)&&!name.endsWith('-still.webp')){
@@ -96,6 +107,10 @@ for(const file of names){
     assert.ok(text.get('tools/tests.mjs').includes("'./"+posix.basename(file)+"'"),'Test not registered: '+file)
 }
 assert.ok(text.get('README.md').includes(']('+cover+')'),'Missing stage cover in README')
+for(const kind of ['appreciation','douyin']){
+  const path='game/media/'+kind+'.png'
+  assert.ok(text.get('README.md').includes('<a href="'+path+'"><img src="'+path+'"'),'Missing author image or full-size link: '+kind)
+}
 for(const base of highlights){
   const readme=text.get('README.md')
   assert.ok(readme.includes('src="'+base+'.webp"')&&readme.includes('srcset="'+base+'-still.webp"'),
@@ -103,4 +118,4 @@ for(const base of highlights){
 }
 assert.equal(JSON.parse(text.get('package.json')).license,'GPL-3.0-only')
 assert.ok(text.get('LICENSE').includes('Version 3, 29 June 2007'))
-console.log('OK | '+names.size+' indexed files | '+art.size+' local textures | '+highlights.length+' stage loops and stills | publication checks')
+console.log('OK | '+names.size+' indexed files | '+art.size+' local textures | '+highlights.length+' stage loops and stills | '+authorCodes.size+' author images | publication checks')

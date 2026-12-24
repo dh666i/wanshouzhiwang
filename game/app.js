@@ -538,6 +538,16 @@ function dismiss(){
 }
 // A native modal preserves playback and the underlying sheet.
 function backFromCreator(){creator.close()}
+function showAuthor(view){
+  const page=creator.querySelector('[data-author-view="'+view+'"]')
+  for(const item of creator.children)item.hidden=item!==page
+  creator.setAttribute('aria-labelledby',page.querySelector('h2').id)
+  const note=page.querySelector('[id$="Note"],#freeNotice')
+  if(note)creator.setAttribute('aria-describedby',note.id)
+  else creator.removeAttribute('aria-describedby')
+  creator.showModal()
+  page.querySelector('button').focus({preventScroll:true})
+}
 creator.addEventListener('click',e=>{
   if(e.target.closest('button')||e.target===creator)creator.close()
 })
@@ -1109,10 +1119,10 @@ function command(name){
     case 'stick':
       releaseLook();held.clear();stage.brake();drag=null;stage.aim()
       stick.toggle();break
-    case 'creator':
+    case 'suggest':case 'support':case 'creator':
       releaseLook()
       held.clear();stage.brake();drag=null;stage.aim();notice('')
-      creator.showModal();break
+      showAuthor(name);break
     case 'min':case 'full':case 'exit':window.concert.send(name);break
     case 'help':case 'settings':case 'seat':case 'list':openSheet(name);break
     case 'chapters':$('#chapters').scrollIntoView({block:'start'});break
@@ -1266,7 +1276,7 @@ document.addEventListener('click',e=>{
   if(e.target===sheet){command('dismiss');return}
   const el=e.target.closest('button')
   if(!el)return
-  if(el.dataset.do!=='creator'||e.detail!==0)el.blur()
+  if(e.detail!==0||!['creator','suggest','support'].includes(el.dataset.do))el.blur()
   const d=el.dataset
   if(d.corner!=null&&walking()){
     const corner=d.corner==='floor'?undefined:Number(d.corner)

@@ -18,6 +18,9 @@ __pycache__/
 /屏幕视频/
 /game/media/p18/
 /game/media/*.png
+!/game/media/appreciation.png
+!/game/media/douyin.png
+!/game/media/wechat.png
 *.mp4
 *.m4v
 *.webm

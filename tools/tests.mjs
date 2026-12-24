@@ -1072,7 +1072,16 @@ const index=readFileSync(new URL('../game/index.html',import.meta.url),'utf8')
 assert.doesNotMatch(index,/<(video|iframe|webview|embed)\b/i)
 assert.doesNotMatch(index,/https?:\/\//)
 const media=new URL('../game/media/',import.meta.url)
-assert.ok(readdirSync(media).every(name=>name.endsWith('.webp')))
+assert.deepEqual(readdirSync(media).filter(name=>!name.endsWith('.webp')).sort(),
+  ['appreciation.png','douyin.png','wechat.png'])
+for(const [view,label,code] of [['support','请作者喝杯咖啡','appreciation'],['suggest','提建议','wechat']]){
+  const button=index.split('<header>')[1].split('</header>')[0].match(new RegExp('<button [^>]*data-do="'+view+'"[^>]*>[^<]*</button>'))?.[0]
+  assert.ok(button?.includes('aria-controls="creator"')&&button.includes(label)&&!button.includes('class="start"'),view)
+  const panel=index.split('data-author-view="'+view+'"')[1]?.split('</section>')[0]
+  assert.ok(panel?.includes('id="'+view+'Title"')&&panel.includes('id="'+view+'Note"'),view)
+  assert.deepEqual([...panel.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]),['media/'+code+'.png'])
+  assert.doesNotMatch(panel,/<(?:form|input|textarea)\b/)
+}
 for(let i=0;i<6288;i++){
   const frame=wallFrame(i/24)
   assert.equal(frame.page*120+frame.y/wallHeight*10+frame.x/wallWidth,i)

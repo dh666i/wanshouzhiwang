@@ -8,7 +8,7 @@
 
 从看台选一个座位，沿内场跑一圈，或者站在主唱的位置看灯海。这个由歌迷制作的非官方桌面项目用 **Three.js 和 Electron** 实时渲染《万兽之王》舞台。赣州站 36 段编排共 3 小时 15 分 20 秒，《洛城》有独立的洛阳站时间轴。
 
-**[提舞美建议](https://github.com/dh666i/wanshouzhiwang/issues/new?template=stage.yml) · [报告问题](https://github.com/dh666i/wanshouzhiwang/issues/new?template=bug.yml) · [找任务](https://github.com/dh666i/wanshouzhiwang/issues) · [贡献指南](CONTRIBUTING.md) · [讨论区](https://github.com/dh666i/wanshouzhiwang/discussions)**
+**[☕ 请作者喝杯咖啡](#请作者喝杯咖啡) · [提舞美建议](https://github.com/dh666i/wanshouzhiwang/issues/new?template=stage.yml) · [报告问题](https://github.com/dh666i/wanshouzhiwang/issues/new?template=bug.yml) · [找任务](https://github.com/dh666i/wanshouzhiwang/issues) · [贡献指南](CONTRIBUTING.md) · [讨论区](https://github.com/dh666i/wanshouzhiwang/discussions)**
 
 ## 实机高光
 
@@ -66,6 +66,27 @@
     </td>
   </tr>
 </table>
+
+## 请作者喝杯咖啡
+
+我是迟迟。要是台上的某一束光让你想起了现场，欢迎请我喝杯咖啡，或来抖音告诉我你最喜欢哪一段。谢谢你来看这场演出！
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>微信赞赏</strong><br><br>
+      <a href="game/media/appreciation.png"><img src="game/media/appreciation.png" width="210" alt="迟迟的微信赞赏码，点击查看原图"></a><br><br>
+      请作者喝杯咖啡
+    </td>
+    <td align="center" width="50%">
+      <strong>抖音扫码关注</strong><br><br>
+      <a href="game/media/douyin.png"><img src="game/media/douyin.png" width="210" alt="迟迟的抖音码，点击查看原图"></a><br><br>
+      @CHICHIAPI
+    </td>
+  </tr>
+</table>
+
+赞赏完全自愿，所有功能免费使用。点击图片可查看原图。在电脑版右上角点 **提建议**，也可以直接扫码加我微信。
 
 ## 先看哪一段
 

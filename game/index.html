@@ -21,6 +21,8 @@
    <button data-do="hide" data-icon="eye" title="隐藏界面 · X">沉浸</button>
  </div>
  <div class="tools">
+   <button id="suggestButton" data-do="suggest" data-icon="chat" aria-haspopup="dialog" aria-controls="creator" title="提建议 · 添加作者微信">提建议</button>
+   <button id="supportButton" data-do="support" data-icon="coffee" aria-haspopup="dialog" aria-controls="creator" title="请作者喝杯咖啡 · 微信赞赏">请作者喝杯咖啡</button>
    <button id="byline" data-do="creator" aria-haspopup="dialog">社区开源版</button>
    <button data-do="help" title="操作说明 · H" data-icon="help"></button><button data-do="settings" title="设置" data-icon="gear"></button><i></i><button data-do="min" title="最小化" data-icon="min"></button><button data-do="full" title="全屏 · F11" data-icon="full"></button><button data-do="exit" title="退出" data-icon="close"></button>
  </div>
@@ -290,7 +292,7 @@
  </div>
 </dialog>
 <dialog id="creator" aria-labelledby="creatorTitle">
- <article>
+ <article data-author-view="creator">
    <div class="credit">
      <h2 id="creatorTitle">万兽之王<span></span></h2>
      <button aria-label="关闭" data-icon="close" autofocus></button>
@@ -299,6 +301,25 @@
    <p>GitHub　/　dh666i/wanshouzhiwang</p>
    <p>GPL-3.0-only　·　不含演出录音、录像或歌词</p>
  </article>
+  <section class="contactCard" data-author-view="support" hidden>
+   <button class="contactClose" aria-label="关闭赞赏窗口" title="关闭 · Esc" data-icon="close"></button>
+   <div class="contactText">
+    <div class="contactAuthor"><span data-icon="crown"></span>万兽之王<i></i>作者 迟迟</div>
+    <h2 id="supportTitle"><span data-icon="coffee"></span>请作者喝杯咖啡</h2>
+    <p id="supportNote">如果你喜欢这座舞台，欢迎请我喝杯咖啡。谢谢你陪我一起打磨每一束光。</p>
+    <small>赞赏完全自愿，所有功能免费使用。</small>
+   </div>
+   <figure><img src="media/appreciation.png" alt="迟迟的微信赞赏码" draggable="false"><figcaption data-icon="scan">微信扫一扫，赞赏迟迟</figcaption></figure>
+  </section>
+  <section class="contactCard" data-author-view="suggest" hidden>
+   <button class="contactClose" aria-label="关闭建议窗口" title="关闭 · Esc" data-icon="close"></button>
+   <div class="contactText">
+    <div class="contactAuthor"><span data-icon="crown"></span>万兽之王<i></i>作者 迟迟</div>
+    <h2 id="suggestTitle"><span data-icon="chat"></span>提建议</h2>
+    <p id="suggestNote">用微信扫码添加我，直接把你的想法发给我吧。</p>
+   </div>
+   <figure><img src="media/wechat.png" alt="迟迟的微信好友二维码" draggable="false"><figcaption data-icon="scan">微信扫一扫，添加迟迟</figcaption></figure>
+  </section>
 </dialog>
 <div id="boot"><img src="media/title.webp" alt=""><span>正在布置演唱会现场</span><small>作者 迟迟　·　社区开源版</small></div>
 <input type="file" id="screen-files" accept=".mp4,.webm,.m4v" multiple hidden>
