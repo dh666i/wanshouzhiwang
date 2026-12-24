@@ -43,7 +43,7 @@ jobs:
           codesign --force --sign - "$app"
           xcrun simctl bootstatus "$uuid" -b
           xcrun simctl install "$uuid" "$app"
-          id=cn.henng.wanshouzhiwang
+          id=cn.chichi.wanshouzhiwang
           xcrun simctl launch "$uuid" "$id"
           result="$(xcrun simctl get_app_container "$uuid" "$id" data)/Documents/result.txt"
           for i in {1..80}; do

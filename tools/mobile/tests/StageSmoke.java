@@ -1,4 +1,4 @@
-package cn.henng.wanshouzhiwang.tests;
+package cn.chichi.wanshouzhiwang.tests;
 
 import android.app.Activity;
 import android.app.Instrumentation;
@@ -50,7 +50,7 @@ public final class StageSmoke extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
-            String id = "cn.henng.wanshouzhiwang";
+            String id = "cn.chichi.wanshouzhiwang";
             Activity app = startActivitySync(new Intent(Intent.ACTION_MAIN).setClassName(id, id+".StageActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             runOnMainSync(() -> stage = (WebView)((ViewGroup)app.findViewById(android.R.id.content)).getChildAt(0));

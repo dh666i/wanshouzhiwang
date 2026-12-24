@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="cn.henng.wanshouzhiwang">
+    package="cn.chichi.wanshouzhiwang">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36" />
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <application android:label="万兽之王" android:icon="@drawable/stage"

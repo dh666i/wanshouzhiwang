@@ -29,7 +29,7 @@ const orientations=['UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientatio
 const icons=files=>({CFBundlePrimaryIcon:{CFBundleIconFiles:files,UIPrerenderedIcon:true}})
 const info={
   CFBundleDisplayName:'万兽之王',CFBundleName:'Stage',CFBundleExecutable:'Stage',
-  CFBundleDevelopmentRegion:'zh_CN',CFBundleIdentifier:'cn.henng.wanshouzhiwang',
+  CFBundleDevelopmentRegion:'zh_CN',CFBundleIdentifier:'cn.chichi.wanshouzhiwang',
   CFBundlePackageType:'APPL',CFBundleInfoDictionaryVersion:'6.0',
   CFBundleShortVersionString:pkg.version,CFBundleVersion:pkg.version,
   CFBundleSupportedPlatforms:['iPhoneOS'],DTPlatformName:'iphoneos',DTSDKName:'iphoneos'+version,

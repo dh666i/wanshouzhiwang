@@ -59,7 +59,7 @@ jobs:
           adb logcat -c
           adb logcat -v brief > "$RUNNER_TEMP/android.log" &
           (while true; do free -m >> "$RUNNER_TEMP/memory.log"; sleep 10; done) &
-          adb shell am instrument -w cn.henng.wanshouzhiwang.tests/.StageSmoke | tee "$RUNNER_TEMP/result"
+          adb shell am instrument -w cn.chichi.wanshouzhiwang.tests/.StageSmoke | tee "$RUNNER_TEMP/result"
           grep -q 'stage=PASS' "$RUNNER_TEMP/result"
       - name: Report emulator errors
         if: failure()

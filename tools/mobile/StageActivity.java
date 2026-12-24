@@ -1,4 +1,4 @@
-package cn.henng.wanshouzhiwang;
+package cn.chichi.wanshouzhiwang;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;

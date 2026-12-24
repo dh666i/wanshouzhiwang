@@ -34,7 +34,7 @@ for(const base of [16,32,128,256,512]){
 run('iconutil','-c','icns',icons,'-o',icns)
 const [dir]=await packager({
   dir:process.cwd(),out:tmp,prebuiltAsar:archive,name,appVersion:version,buildVersion:version,
-  platform:'darwin',arch:'universal',icon:icns,appBundleId:'cn.henng.wanshouzhiwang',
+  platform:'darwin',arch:'universal',icon:icns,appBundleId:'cn.chichi.wanshouzhiwang',
   electronVersion:pkg.devDependencies.electron,
   download:{checksums:JSON.parse(readFileSync('node_modules/electron/checksums.json'))},
   extendInfo:{NSBluetoothAlwaysUsageDescription:'仅在你主动连接宝宝剑时使用蓝牙，同步现场灯光。',

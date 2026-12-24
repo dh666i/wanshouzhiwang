@@ -8,7 +8,7 @@ app.on('window-all-closed',()=>app.quit())
 
 app.whenReady().then(async()=>{
   const windows=process.platform==='win32'
-  if(windows)app.setAppUserModelId('cn.henng.wanshouzhiwang')
+  if(windows)app.setAppUserModelId('cn.chichi.wanshouzhiwang')
   const iconDir=app.isPackaged?process.resourcesPath:path.join(app.getAppPath(),'tools')
   const win=new BrowserWindow({
     title:'万兽之王 · 实时舞台模拟器 v'+app.getVersion(),width:1540,height:880,minWidth:920,minHeight:540,
