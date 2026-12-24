@@ -16,7 +16,7 @@ assert(!existsSync(target),'Move the previous IPA before building')
 mkdirSync(release,{recursive:true})
 const tmp=mkdtempSync(join(release,'.ios-')),payload=join(tmp,'Payload')
 const app=join(payload,'Stage.app'),binary=join(app,'Stage')
-await mobile(join(app,'stage'))
+await mobile(join(app,'WebAssets'))
 const sdk=read('--sdk','iphoneos','--show-sdk-path')
 const version=read('--sdk','iphoneos','--show-sdk-version')
 const minimum='16.4'

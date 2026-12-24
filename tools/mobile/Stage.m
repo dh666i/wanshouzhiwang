@@ -27,7 +27,7 @@
     [self openStage];
 }
 - (NSURL *)entry {
-    return [NSBundle.mainBundle URLForResource:@"index" withExtension:@"html" subdirectory:@"stage"];
+    return [NSBundle.mainBundle URLForResource:@"index" withExtension:@"html" subdirectory:@"WebAssets"];
 }
 - (void)openStage {
     NSURL *entry = [self entry];
